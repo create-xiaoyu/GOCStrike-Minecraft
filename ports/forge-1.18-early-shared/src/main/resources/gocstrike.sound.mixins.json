@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "com.xiaoyu.gocstrike.client.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "gocstrike.sound.refmap.json",
+  "client": ["SoundEngineMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,45 @@
+apply plugin: 'com.gradleup.shadow'
+
+ext.platformSources = [
+        'ports/forge-1.19-shared/src/main/java',
+        'ports/forge-1.19-early-shared/src/main/java',
+] + (project.findProperty('extraPlatformSources') ?: [])
+ext.packFormat = project.findProperty('packFormat') ?: 9
+ext.dataPackFormat = project.findProperty('dataPackFormat') ?: 10
+ext.sharedSourceOverrides = (project.findProperty('sharedSourceOverrides') ?: []) + [
+        'com/xiaoyu/gocstrike/client/StrikeEffects.java',
+        'com/xiaoyu/gocstrike/client/ForgeRenderStage.java',
+        'com/xiaoyu/gocstrike/ForgeWorld.java',
+        'com/xiaoyu/gocstrike/client/ForgeItemRendering.java',
+        'com/xiaoyu/gocstrike/client/ForgeRenderApi.java',
+        'com/xiaoyu/gocstrike/ForgePlatform.java',
+        'com/xiaoyu/gocstrike/ForgeSyncedTime.java',
+]
+ext.rootSourceOverrides = ['com/xiaoyu/gocstrike/client/StrikeSubtitles.java']
+apply from: rootProject.file('ports/forge-1.20-shared/forge.gradle')
+
+repositories {
+    mavenCentral()
+}
+
+def embedded = configurations.create('embedded')
+configurations.implementation.extendsFrom(embedded)
+
+dependencies {
+    // 游戏尚未提供 JOML，沿用 1.12.2 的内嵌和重定位方式复用动画矩阵。
+    add(embedded.name, 'org.joml:joml:1.10.5')
+}
+
+def bundledJar = tasks.named('shadowJar', Jar) {
+    configurations = [embedded]
+    archiveClassifier = 'bundled-dev'
+    destinationDirectory = layout.buildDirectory.dir('intermediates/shadow')
+    relocate 'org.joml', 'com.xiaoyu.gocstrike.internal.joml'
+    from(rootProject.files('LICENSE', 'MODEL_LICENSE.txt', 'TEMPLATE_LICENSE.txt')) {
+        into('META-INF/licenses')
+    }
+}
+
+tasks.named('reobfJar') {
+    input.set(bundledJar.flatMap { it.archiveFile })
+}
