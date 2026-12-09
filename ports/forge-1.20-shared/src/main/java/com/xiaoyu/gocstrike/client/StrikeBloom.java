@@ -11,7 +11,6 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -23,13 +22,13 @@ import com.xiaoyu.gocstrike.StrikeEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.client.event.RegisterShadersEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
 
 /** 对特效几何单独执行屏幕空间泛光。 */
 @EventBusSubscriber(modid = GOCStrike.MODID, value = Dist.CLIENT)
@@ -51,13 +50,11 @@ public final class StrikeBloom {
     }
 
     public static void registerShaders(RegisterShadersEvent event) throws IOException {
-        event.registerShader(new ShaderInstance(event.getResourceProvider(),
-                GOCStrike.id("bloom_blur"), DefaultVertexFormat.POSITION_TEX), shader -> {
-                    blurShader = shader;
-                    releaseTargets();
-                });
-        event.registerShader(new ShaderInstance(event.getResourceProvider(),
-                GOCStrike.id("bloom_composite"), DefaultVertexFormat.POSITION_TEX),
+        event.registerShader(ForgeRenderApi.bloomShader(event, GOCStrike.id("bloom_blur")), shader -> {
+            blurShader = shader;
+            releaseTargets();
+        });
+        event.registerShader(ForgeRenderApi.bloomShader(event, GOCStrike.id("bloom_composite")),
                 shader -> compositeShader = shader);
     }
 
@@ -72,23 +69,13 @@ public final class StrikeBloom {
         }
     }
 
-    @SubscribeEvent
-    public static void render(RenderLevelStageEvent event) {
-        if (!isReady()) {
-            return;
-        }
-        Matrix4f view = ForgeRenderStage.viewForBloom(event);
-        if (view == null) {
-            return;
-        }
+    static void render(Matrix4f view, float partialTick, Vec3 camera, Frustum frustum) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
             releaseTargets();
             StrikeRenderer.releaseGeometry();
             return;
         }
-        float partialTick = event.getPartialTick();
-        var camera = event.getCamera().getPosition();
         var dispatcher = minecraft.getEntityRenderDispatcher();
         StrikeEntity activeStrike = null;
         StrikeRenderer strikeRenderer = null;
@@ -103,7 +90,7 @@ public final class StrikeBloom {
             } else if (entity instanceof DamoclesEntity sword && !sword.isRemoved()
                     && sword.renderTime(partialTick) < DamoclesTimeline.END
                     && dispatcher.getRenderer(sword) instanceof DamoclesRenderer renderer
-                    && renderer.shouldRender(sword, event.getFrustum(), camera.x, camera.y, camera.z)) {
+                    && renderer.shouldRender(sword, frustum, camera.x, camera.y, camera.z)) {
                 swords.add(sword);
             }
         }
@@ -135,7 +122,7 @@ public final class StrikeBloom {
             RenderSystem.defaultBlendFunc();
             RenderSystem.setShaderColor(1, 1, 1, 1);
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            modelView.mulPoseMatrix(view);
+            ForgeRenderApi.multiplyPose(modelView, view);
             RenderSystem.applyModelViewMatrix();
 
             // 只给剑的光晕染蓝，保留主画面里的白色剑芯和 OBJ 的细节配色。
@@ -216,7 +203,7 @@ public final class StrikeBloom {
         builder.vertex(1, -1, 0).uv(1, 0).endVertex();
         builder.vertex(1, 1, 0).uv(1, 1).endVertex();
         builder.vertex(-1, 1, 0).uv(0, 1).endVertex();
-        BufferUploader.drawWithShader(builder.end());
+        ForgeBufferDrawing.draw(builder);
     }
 
     private static void ensureTargets(int width, int height) {

@@ -34,19 +34,19 @@ public class StrikeItem extends Item {
             if (player.isShiftKeyDown()) {
                 if (active != null && active.isOwnedBy(player)) {
                     active.discard();
-                    player.displayClientMessage(Component.translatable("message.gocstrike.cancelled"), true);
+                    player.displayClientMessage(ForgeComponents.translatable("message.gocstrike.cancelled"), true);
                 } else {
-                    player.displayClientMessage(Component.translatable("message.gocstrike.nothing_to_cancel"), true);
+                    player.displayClientMessage(ForgeComponents.translatable("message.gocstrike.nothing_to_cancel"), true);
                 }
             } else if (active != null) {
-                player.displayClientMessage(Component.translatable("message.gocstrike.already_active"), true);
+                player.displayClientMessage(ForgeComponents.translatable("message.gocstrike.already_active"), true);
             } else {
                 StrikeEntity strike = new StrikeEntity(GOCStrike.STRIKE.get(), level);
                 strike.begin(player);
                 if (!serverLevel.addFreshEntity(strike)) {
                     return InteractionResultHolder.fail(stack);
                 }
-                player.displayClientMessage(Component.translatable("message.gocstrike.summoned"), true);
+                player.displayClientMessage(ForgeComponents.translatable("message.gocstrike.summoned"), true);
             }
             player.getCooldowns().addCooldown(this, 10);
         }
@@ -55,8 +55,8 @@ public class StrikeItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.gocstrike.use").withStyle(ChatFormatting.AQUA));
-        tooltip.add(Component.translatable("tooltip.gocstrike.cancel").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.gocstrike.impact").withStyle(ChatFormatting.RED));
+        tooltip.add(ForgeComponents.translatable("tooltip.gocstrike.use").withStyle(ChatFormatting.AQUA));
+        tooltip.add(ForgeComponents.translatable("tooltip.gocstrike.cancel").withStyle(ChatFormatting.GRAY));
+        tooltip.add(ForgeComponents.translatable("tooltip.gocstrike.impact").withStyle(ChatFormatting.RED));
     }
 }

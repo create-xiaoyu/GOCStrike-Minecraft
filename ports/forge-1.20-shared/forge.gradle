@@ -35,7 +35,10 @@ commonJava.include('**/DamoclesTimeline.java', '**/EmplacementAnimation.java', '
 commonJava.exclude(rootSourceOverrides)
 sourceSets.main.java.source(sharedJava).source(commonJava)
 if (project.hasProperty('platformSources')) {
-    sourceSets.main.java.srcDir(rootProject.file(project.platformSources))
+    def platformJava = objects.sourceDirectorySet('forgePlatformJava', 'Forge platform sources')
+    platformJava.srcDirs(rootProject.files(project.platformSources))
+    platformJava.exclude(project.findProperty('platformSourceExcludes') ?: [])
+    sourceSets.main.java.source(platformJava)
 }
 sourceSets.main.resources.srcDirs(rootProject.file('ports/forge-1.20-shared/src/main/resources'),
         rootProject.file('src/main/resources'))

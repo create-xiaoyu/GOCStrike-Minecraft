@@ -6,11 +6,6 @@ import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -26,7 +21,7 @@ public class StrikeEntity extends Entity {
     public static final float WORLD_SCALE = 2.4F;
     // 原编排在白光开始后 0.75 秒执行终击。
     private static final float FINAL_STRIKE_AT = 116.782F;
-    private static final EntityDataAccessor<Long> START = SynchedEntityData.defineId(StrikeEntity.class, EntityDataSerializers.LONG);
+    private static final ForgeSyncedTime START = new ForgeSyncedTime(StrikeEntity.class);
     private UUID owner;
     private boolean finalStrikeApplied;
 
@@ -40,7 +35,7 @@ public class StrikeEntity extends Entity {
     public void begin(Player player) {
         owner = player.getUUID();
         setPos(player.getX(), player.getY(), player.getZ());
-        entityData.set(START, ForgeWorld.level(this).getGameTime());
+        START.set(entityData, ForgeWorld.level(this).getGameTime());
     }
 
     public boolean isOwnedBy(Player player) {
@@ -48,17 +43,17 @@ public class StrikeEntity extends Entity {
     }
 
     public float elapsed(float partialTick) {
-        long start = entityData.get(START);
+        long start = START.get(entityData);
         return start < 0 ? 0 : Math.max(0, (ForgeWorld.level(this).getGameTime() - start + partialTick) / 20.0F);
     }
 
     public boolean hasStarted() {
-        return entityData.get(START) >= 0;
+        return START.get(entityData) >= 0;
     }
 
     @Override
     protected void defineSynchedData() {
-        entityData.define(START, -1L);
+        START.define(entityData);
     }
 
     @Override
@@ -110,7 +105,7 @@ public class StrikeEntity extends Entity {
         if (target instanceof ServerPlayer player) {
             clearInventory(player);
             player.kill();
-            player.connection.disconnect(Component.translatable("message.gocstrike.erased"));
+            player.connection.disconnect(ForgeComponents.translatable("message.gocstrike.erased"));
         } else {
             // 普通生物直接移除，跳过伤害、死亡动画、掉落和经验。
             target.discard();
@@ -142,7 +137,7 @@ public class StrikeEntity extends Entity {
 
     @Override
     public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
+        return ForgePlatform.spawnPacket(this);
     }
 
     @Override

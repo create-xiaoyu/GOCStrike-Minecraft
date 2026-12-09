@@ -42,9 +42,9 @@ public class DamoclesItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.gocstrike.damocles_sword.use").withStyle(ChatFormatting.AQUA));
-        tooltip.add(Component.translatable("tooltip.gocstrike.damocles_sword.lock").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.gocstrike.damocles_sword.impact").withStyle(ChatFormatting.RED));
-        tooltip.add(Component.translatable("tooltip.gocstrike.damocles_sword.cancel").withStyle(ChatFormatting.GRAY));
+        tooltip.add(ForgeComponents.translatable("tooltip.gocstrike.damocles_sword.use").withStyle(ChatFormatting.AQUA));
+        tooltip.add(ForgeComponents.translatable("tooltip.gocstrike.damocles_sword.lock").withStyle(ChatFormatting.GRAY));
+        tooltip.add(ForgeComponents.translatable("tooltip.gocstrike.damocles_sword.impact").withStyle(ChatFormatting.RED));
+        tooltip.add(ForgeComponents.translatable("tooltip.gocstrike.damocles_sword.cancel").withStyle(ChatFormatting.GRAY));
     }
 }

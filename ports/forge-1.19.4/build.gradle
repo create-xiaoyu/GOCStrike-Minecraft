@@ -4,6 +4,7 @@ plugins {
 
 ext.forgeVersion = '45.4.5'
 ext.platformSources = 'ports/forge-1.19-shared/src/main/java'
+ext.platformSourceExcludes = ['com/xiaoyu/gocstrike/client/ForgeItemRendering.java']
 ext.packFormat = 13
 ext.dataPackFormat = 12
 ext.sharedSourceOverrides = [

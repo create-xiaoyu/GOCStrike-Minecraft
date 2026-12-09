@@ -9,27 +9,19 @@ import java.util.Map;
 import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.model.IQuadTransformer;
-import net.minecraftforge.client.model.data.ModelData;
 
 final class DamoclesMesh {
     private final List<Fragment> fragments;
 
     DamoclesMesh(BakedModel model, ItemStack sword) {
-        var random = RandomSource.create(42L);
         var faces = new ArrayList<Face>();
-        for (var pass : model.getRenderPasses(sword, true)) {
-            random.setSeed(42L);
-            for (BakedQuad quad : pass.getQuads(null, null, random, ModelData.EMPTY, null)) {
-                faces.add(readFace(quad));
-            }
-        }
+        ForgeItemQuads.forEach(model, sword, quad -> faces.add(readFace(quad)));
 
         // 连在同一条边上的面跟随同一块碎片。连续剑身按截面分段，护手与握柄保留原有小部件。
         int[] parents = new int[faces.size()];
@@ -115,7 +107,7 @@ final class DamoclesMesh {
             lit = Math.max(lit, edge * 0.86F);
         }
         float gain = Mth.lerp(lit, 0.69F, 1F);
-        builder.vertex(pose, point.x, point.y, point.z).color(
+        ForgeRenderApi.vertex(builder, pose, point.x, point.y, point.z).color(
                 (color & 255) * gain / 255F, (color >>> 8 & 255) * gain / 255F,
                 (color >>> 16 & 255) * Mth.lerp(lit, 0.86F, 1F) / 255F,
                 (color >>> 24) * (1 - scatter) / 255F).endVertex();
@@ -126,11 +118,11 @@ final class DamoclesMesh {
         int[] vertices = quad.getVertices();
         float midpoint = 0;
         for (int index = 0; index < 4; index++) {
-            int offset = index * IQuadTransformer.STRIDE;
-            int position = offset + IQuadTransformer.POSITION;
-            var point = new Point(Float.intBitsToFloat(vertices[position]), Float.intBitsToFloat(vertices[position + 1]),
-                    Float.intBitsToFloat(vertices[position + 2]));
-            face[index] = new Vertex(point, vertices[offset + IQuadTransformer.COLOR]);
+            // Forge 的 OBJ 烘焙成 BLOCK 顶点格式，前三个整数是 XYZ，随后一个整数存颜色。
+            int offset = index * DefaultVertexFormat.BLOCK.getIntegerSize();
+            var point = new Point(Float.intBitsToFloat(vertices[offset]), Float.intBitsToFloat(vertices[offset + 1]),
+                    Float.intBitsToFloat(vertices[offset + 2]));
+            face[index] = new Vertex(point, vertices[offset + 3]);
             midpoint += point.y / 4;
         }
         int band = midpoint >= 0.83F ? 3 : midpoint >= 0.55F ? 2 : midpoint > 0.26F ? 1 : 0;

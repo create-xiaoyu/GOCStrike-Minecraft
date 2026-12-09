@@ -2,9 +2,8 @@ package com.xiaoyu.gocstrike;
 
 import java.util.Objects;
 
-import org.slf4j.Logger;
-
-import com.mojang.logging.LogUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraft.resources.ResourceLocation;
@@ -17,13 +16,13 @@ import net.minecraftforge.registries.DeferredRegister;
 
 public final class GOCStrike {
     public static final String MODID = "gocstrike";
-    public static final Logger LOGGER = LogUtils.getLogger();
+    public static final Logger LOGGER = LogManager.getLogger(GOCStrike.class);
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MODID);
-    public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MODID);
+    public static final DeferredRegister<EntityType<?>> ENTITIES = ForgeEntityRegistry.create();
     public static final RegistryObject<Item> THAUMATURGIC_STRIKE = ITEMS.register("thaumaturgic_strike",
-            () -> new StrikeItem(new Item.Properties().stacksTo(1).fireResistant()));
+            () -> new StrikeItem(ForgePlatform.itemProperties().stacksTo(1).fireResistant()));
     public static final RegistryObject<Item> DAMOCLES_SWORD = ITEMS.register("damocles_sword",
-            () -> new DamoclesItem(new Item.Properties().stacksTo(1)));
+            () -> new DamoclesItem(ForgePlatform.itemProperties().stacksTo(1)));
     public static final RegistryObject<EntityType<StrikeEntity>> STRIKE = ENTITIES.register("thaumaturgic_strike",
             () -> EntityType.Builder.<StrikeEntity>of(StrikeEntity::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F).clientTrackingRange(32).updateInterval(20)
@@ -43,7 +42,7 @@ public final class GOCStrike {
 
 
     public static ResourceLocation id(String path) {
-        return Objects.requireNonNull(ResourceLocation.tryBuild(MODID, path), path);
+        return Objects.requireNonNull(ResourceLocation.tryParse(MODID + ":" + path), path);
     }
 
 }

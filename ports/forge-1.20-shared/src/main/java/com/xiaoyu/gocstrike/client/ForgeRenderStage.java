@@ -2,27 +2,35 @@ package com.xiaoyu.gocstrike.client;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.VertexBuffer;
+import com.xiaoyu.gocstrike.GOCStrike;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent.Stage;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import org.joml.Matrix4f;
 
-final class ForgeRenderStage {
+@EventBusSubscriber(modid = GOCStrike.MODID, value = Dist.CLIENT)
+public final class ForgeRenderStage {
     private static final Matrix4f WORLD_VIEW = new Matrix4f();
     private static boolean worldViewCaptured;
 
     private ForgeRenderStage() {
     }
 
-    static Matrix4f viewForBloom(RenderLevelStageEvent event) {
+    @SubscribeEvent
+    public static void render(RenderLevelStageEvent event) {
+        if (!StrikeBloom.isReady()) {
+            return;
+        }
         if (event.getStage() == Stage.AFTER_ENTITIES) {
             // Forge 1.20.x 在 AFTER_LEVEL 的姿态栈里传入投影矩阵，因此提前保存本帧的世界视图。
-            WORLD_VIEW.set(event.getPoseStack().last().pose());
+            WORLD_VIEW.set(ForgeRenderApi.view(event.getPoseStack()));
             worldViewCaptured = true;
         } else if (event.getStage() == Stage.AFTER_LEVEL && worldViewCaptured) {
             worldViewCaptured = false;
-            return WORLD_VIEW;
+            StrikeBloom.render(WORLD_VIEW, event.getPartialTick(), event.getCamera().getPosition(), event.getFrustum());
         }
-        return null;
     }
 
     static VertexBuffer createVertexBuffer() {

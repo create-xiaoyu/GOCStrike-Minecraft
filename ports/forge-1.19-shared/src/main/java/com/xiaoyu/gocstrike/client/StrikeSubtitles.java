@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.network.chat.Component;
+import com.xiaoyu.gocstrike.ForgeComponents;
 import net.minecraft.network.chat.MutableComponent;
 
 /** 沿演出时间轴显示参考视频字幕。 */
@@ -64,12 +65,12 @@ public final class StrikeSubtitles {
 
     private static MutableComponent reveal(Cue cue, float time, int seed) {
         if (time >= cue.resolved) {
-            return Component.literal(cue.text).withStyle(style -> style.withColor(cue.color));
+            return ForgeComponents.literal(cue.text).withStyle(style -> style.withColor(cue.color));
         }
         float progress = Math.max(0, (time - cue.start - 0.3F) / (cue.resolved - cue.start - 0.3F));
         int visible = (int) (progress * cue.text.length());
         int frame = (int) (time * 12);
-        MutableComponent result = Component.empty();
+        MutableComponent result = ForgeComponents.literal("");
         for (int i = 0; i < cue.text.length(); i++) {
             int hash = seed * 397 + i * 7919 + frame * 104729;
             hash ^= hash >>> 16;
@@ -78,7 +79,7 @@ public final class StrikeSubtitles {
             boolean ghost = i >= visible || Integer.remainderUnsigned(hash, 11) == 0;
             char glyph = ghost ? GHOSTS.charAt(Integer.remainderUnsigned(hash, GHOSTS.length())) : cue.text.charAt(i);
             int color = ghost ? 0x7293a3 : cue.color;
-            result.append(Component.literal(String.valueOf(glyph)).withStyle(style -> style.withColor(color)));
+            result.append(ForgeComponents.literal(String.valueOf(glyph)).withStyle(style -> style.withColor(color)));
         }
         return result;
     }

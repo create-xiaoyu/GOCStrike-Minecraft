@@ -9,7 +9,6 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.xiaoyu.gocstrike.GOCStrike;
 import com.xiaoyu.gocstrike.StrikeEntity;
 
@@ -73,10 +72,9 @@ public class StrikeRenderer extends EntityRenderer<StrikeEntity> {
         if (!hasVertices) {
             return;
         }
-        modelView.set(RenderSystem.getModelViewMatrix()).mul(transform);
         preparedBuffer.bind();
         try {
-            preparedBuffer.drawWithShader(modelView, RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
+            ForgeRenderApi.draw(preparedBuffer, modelView, transform);
         } finally {
             VertexBuffer.unbind();
         }
@@ -129,7 +127,7 @@ public class StrikeRenderer extends EntityRenderer<StrikeEntity> {
             float[] vertices = node.vertices;
             float alpha = color[13] * (1 - scatter) * (inner ? whiteMatter : 1);
             for (int vertex = 0; vertex < vertices.length; vertex += 3) {
-                builder.vertex(fragment, vertices[vertex], vertices[vertex + 1], vertices[vertex + 2])
+                ForgeRenderApi.vertex(builder, fragment, vertices[vertex], vertices[vertex + 1], vertices[vertex + 2])
                         .color(color[10], color[11], color[12], alpha).endVertex();
             }
         }
@@ -144,19 +142,19 @@ public class StrikeRenderer extends EntityRenderer<StrikeEntity> {
             staging = new BufferBuilder(3 * 1024 * 1024);
         }
         staging.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        hasVertices = false;
         for (var node : animation.sample(time, root)) {
-            if (!node.visible || node.vertices == null || node.pose[13] <= 0) {
+            if (!node.visible || node.vertices == null || node.vertices.length == 0 || node.pose[13] <= 0) {
                 continue;
             }
+            hasVertices = true;
             float[] p = node.pose;
             float[] vertices = node.vertices;
             for (int i = 0; i < vertices.length; i += 3) {
-                staging.vertex(node.matrix, vertices[i], vertices[i + 1], vertices[i + 2])
+                ForgeRenderApi.vertex(staging, node.matrix, vertices[i], vertices[i + 1], vertices[i + 2])
                         .color(p[10], p[11], p[12], p[13]).endVertex();
             }
         }
-        var mesh = staging.endOrDiscardIfEmpty();
-        hasVertices = mesh != null;
         if (hasVertices) {
             // 轮换缓冲区，避免覆盖 GPU 仍在读取的网格。
             if (frameBuffers[nextBuffer] == null) {
@@ -165,11 +163,13 @@ public class StrikeRenderer extends EntityRenderer<StrikeEntity> {
             preparedBuffer = frameBuffers[nextBuffer];
             preparedBuffer.bind();
             try {
-                preparedBuffer.upload(mesh);
+                ForgeBufferDrawing.upload(staging, preparedBuffer);
             } finally {
                 VertexBuffer.unbind();
             }
             nextBuffer = (nextBuffer + 1) % frameBuffers.length;
+        } else {
+            ForgeBufferDrawing.discardEmpty(staging);
         }
         preparedTime = time;
     }

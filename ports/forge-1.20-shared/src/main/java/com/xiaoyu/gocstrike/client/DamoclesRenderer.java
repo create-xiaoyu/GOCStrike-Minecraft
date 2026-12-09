@@ -5,7 +5,6 @@ import org.joml.Quaternionf;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
@@ -27,7 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 public class DamoclesRenderer extends EntityRenderer<DamoclesEntity> {
-    private static final ResourceLocation WHITE_TEXTURE = ResourceLocation.tryBuild("forge", "textures/white.png");
+    private static final ResourceLocation WHITE_TEXTURE = ResourceLocation.tryParse("forge:textures/white.png");
     private static final ResourceLocation GOC_SEAL = GOCStrike.id("textures/goc_seal.png");
     private static final float CORE_SCALE = 0.48F * DamoclesTimeline.GIANT_SCALE;
     private static final float CORE_CLEARANCE = 3.2F;
@@ -64,7 +63,7 @@ public class DamoclesRenderer extends EntityRenderer<DamoclesEntity> {
         }
         poses.pushPose();
         try {
-            poses.mulPoseMatrix(swordPose.translate(0.5F, 0.5F, 0.5F));
+            ForgeRenderApi.multiplyPose(poses, swordPose.translate(0.5F, 0.5F, 0.5F));
             ForgeItemRendering.drawSword(itemRenderer, sword, poses, buffers, ForgeWorld.level(entity), entity.getId());
         } finally {
             poses.popPose();
@@ -298,7 +297,7 @@ public class DamoclesRenderer extends EntityRenderer<DamoclesEntity> {
     }
 
     private static void coloredVertex(BufferBuilder builder, Matrix4f pose, float x, float y, float z, int color, float alpha) {
-        builder.vertex(pose, x, y, z)
+        ForgeRenderApi.vertex(builder, pose, x, y, z)
                 .color((color >>> 16) / 255F, (color >>> 8 & 255) / 255F, (color & 255) / 255F, alpha).endVertex();
     }
 
@@ -355,14 +354,11 @@ public class DamoclesRenderer extends EntityRenderer<DamoclesEntity> {
     }
 
     private void sealVertex(BufferBuilder builder, float x, float y, float z, float u, float v, float alpha) {
-        builder.vertex(sealPose, x, y, z).uv(u, v).color(0.9F, 0.96F, 1, alpha).endVertex();
+        ForgeRenderApi.vertex(builder, sealPose, x, y, z).uv(u, v).color(0.9F, 0.96F, 1, alpha).endVertex();
     }
 
     private static void flush(BufferBuilder builder) {
-        var data = builder.endOrDiscardIfEmpty();
-        if (data != null) {
-            BufferUploader.drawWithShader(data);
-        }
+        ForgeBufferDrawing.draw(builder);
     }
 
     @Override

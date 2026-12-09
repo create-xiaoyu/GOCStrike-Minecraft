@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraftforge.network.NetworkHooks;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -35,11 +34,11 @@ public class DamoclesEntity extends Entity {
     private static final int TICKING_RADIUS = 2;
     private static final TicketType<Integer> SHOW_TICKET = TicketType.create(
             "gocstrike:damocles", Comparator.<Integer>naturalOrder(), (int) ((DamoclesTimeline.END + 5) * 20));
-    private static final EntityDataAccessor<Long> START = SynchedEntityData.defineId(DamoclesEntity.class, EntityDataSerializers.LONG);
+    private static final ForgeSyncedTime START = new ForgeSyncedTime(DamoclesEntity.class);
     private static final EntityDataAccessor<Float> LIFT = SynchedEntityData.defineId(DamoclesEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> HEAD = SynchedEntityData.defineId(DamoclesEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> CAPTIVE_ID = SynchedEntityData.defineId(DamoclesEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Long> IMPACT_AT = SynchedEntityData.defineId(DamoclesEntity.class, EntityDataSerializers.LONG);
+    private static final ForgeSyncedTime IMPACT_AT = new ForgeSyncedTime(DamoclesEntity.class);
     private UUID owner;
     private LivingEntity captive;
     private ChunkPos showChunk;
@@ -64,15 +63,15 @@ public class DamoclesEntity extends Entity {
     }
 
     public boolean hasLocked() {
-        return entityData.get(START) >= 0;
+        return START.get(entityData) >= 0;
     }
 
     public float elapsed(float partialTick) {
-        return hasLocked() ? Math.max(0, (ForgeWorld.level(this).getGameTime() - entityData.get(START) + partialTick) / 20.0F) : 0;
+        return hasLocked() ? Math.max(0, (ForgeWorld.level(this).getGameTime() - START.get(entityData) + partialTick) / 20.0F) : 0;
     }
 
     public float renderTime(float partialTick) {
-        long impact = entityData.get(IMPACT_AT);
+        long impact = IMPACT_AT.get(entityData);
         // 客户端的插值时钟可能早一帧。等服务端确认下刺接触后，再开始闪光和分解。
         if (impact < 0) {
             return Math.min(elapsed(partialTick), Math.nextDown(DamoclesTimeline.IMPACT));
@@ -99,11 +98,11 @@ public class DamoclesEntity extends Entity {
 
     @Override
     protected void defineSynchedData() {
-        entityData.define(START, -1L);
+        START.define(entityData);
         entityData.define(LIFT, 0F);
         entityData.define(HEAD, 0F);
         entityData.define(CAPTIVE_ID, -1);
-        entityData.define(IMPACT_AT, -1L);
+        IMPACT_AT.define(entityData);
     }
 
     @Override
@@ -113,7 +112,7 @@ public class DamoclesEntity extends Entity {
             return;
         }
         var caster = server.getPlayerByUUID(owner);
-        if (entityData.get(IMPACT_AT) < 0 && (caster == null || !caster.isAlive())) {
+        if (IMPACT_AT.get(entityData) < 0 && (caster == null || !caster.isAlive())) {
             cancel();
         } else if (hasLocked()) {
             tickLocked(server);
@@ -170,13 +169,13 @@ public class DamoclesEntity extends Entity {
         entityData.set(CAPTIVE_ID, living.getId());
         // 特效锚点和目标共用此列区块。观众后退时保留服务端实体 tick，收尾或取消时立即释放。
         showChunk = chunkPosition();
-        server.getChunkSource().addRegionTicket(SHOW_TICKET, showChunk, TICKING_RADIUS, getId(), true);
-        entityData.set(START, server.getGameTime());
+        ForgeChunkTickets.add(server, SHOW_TICKET, showChunk, TICKING_RADIUS, getId());
+        START.set(entityData, server.getGameTime());
     }
 
     private void tickLocked(ServerLevel server) {
         float time = elapsed(0);
-        if (entityData.get(IMPACT_AT) >= 0) {
+        if (IMPACT_AT.get(entityData) >= 0) {
             if (renderTime(0) >= DamoclesTimeline.END) {
                 discard();
             }
@@ -199,7 +198,7 @@ public class DamoclesEntity extends Entity {
             entityData.set(CAPTIVE_ID, -1);
         }
         if (time >= DamoclesTimeline.IMPACT) {
-            entityData.set(IMPACT_AT, server.getGameTime());
+            IMPACT_AT.set(entityData, server.getGameTime());
             LivingEntity target = captive;
             captive = null;
             // 音效仍从剑尖传出。原版用音量参数扩展传播和衰减距离，让远观整个法阵的玩家也听得见。
@@ -246,7 +245,7 @@ public class DamoclesEntity extends Entity {
     @Override
     public void onRemovedFromWorld() {
         if (showChunk != null && ForgeWorld.level(this) instanceof ServerLevel server) {
-            server.getChunkSource().removeRegionTicket(SHOW_TICKET, showChunk, TICKING_RADIUS, getId(), true);
+            ForgeChunkTickets.remove(server, SHOW_TICKET, showChunk, TICKING_RADIUS, getId());
             showChunk = null;
         }
         super.onRemovedFromWorld();
@@ -268,7 +267,7 @@ public class DamoclesEntity extends Entity {
 
     @Override
     public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
+        return ForgePlatform.spawnPacket(this);
     }
 
     @Override

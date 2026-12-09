@@ -12,6 +12,12 @@
 | --- | --- | --- | --- |
 | 1.7.10 | Forge 10.13.4.1614 | 8 | `-p ports/forge-1.7.10 build` |
 | 1.12.2 | Forge 14.23.5.2847（构建） | 8 | `-p ports/forge-1.12.2 build` |
+| 1.18 | Forge 38.0.17 | 17 | `:forge-1.18:build` |
+| 1.18.1 | Forge 39.1.2 | 17 | `:forge-1.18.1:build` |
+| 1.18.2 | Forge 40.3.12 | 17 | `:forge-1.18.2:build` |
+| 1.19 | Forge 41.1.0 | 17 | `:forge-1.19:build` |
+| 1.19.1 | Forge 42.0.9 | 17 | `:forge-1.19.1:build` |
+| 1.19.2 | Forge 43.5.2 | 17 | `:forge-1.19.2:build` |
 | 1.19.3 | Forge 44.1.23 | 17 | `:forge-1.19.3:build` |
 | 1.19.4 | Forge 45.4.5 | 17 | `:forge-1.19.4:build` |
 | 1.20 | Forge 46.0.14 | 17 | `:forge-1.20:build` |

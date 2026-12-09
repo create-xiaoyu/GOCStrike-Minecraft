@@ -1,0 +1,25 @@
+ext.extraPlatformSources = ['ports/forge-1.18-early-shared/src/main/java']
+ext.platformSourceExcludes = ['com/xiaoyu/gocstrike/client/ForgeLevelStageEvents.java']
+ext.sharedSourceOverrides = ['com/xiaoyu/gocstrike/ForgeChunkTickets.java']
+apply from: rootProject.file('ports/forge-1.18-shared/forge.gradle')
+
+sourceSets.main.resources.srcDir(rootProject.file('ports/forge-1.18-early-shared/src/main/resources'))
+
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+def soundRefmap = 'gocstrike.sound.refmap.json'
+def soundMixins = 'gocstrike.sound.mixins.json'
+mixin {
+    add sourceSets.main, soundRefmap
+    config soundMixins
+}
+
+tasks.named('shadowJar') {
+    // ModDevGradle 默认把映射加入普通 JAR，重定位 JOML 的包也必须带上它。
+    def refmapFile = layout.buildDirectory.file("mixin/${soundRefmap}")
+    inputs.file(refmapFile)
+    from(refmapFile)
+    manifest.attributes('MixinConfigs': soundMixins)
+}
