@@ -25,6 +25,7 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.xiaoyu.gocstrike.DamoclesEntity;
 import com.xiaoyu.gocstrike.DamoclesTimeline;
 import com.xiaoyu.gocstrike.GOCStrike;
@@ -199,13 +200,16 @@ public final class StrikeBloom {
         Draw effectsDraw = upload(encoder, translucent);
         Draw sealDraw = upload(encoder, seal);
         Draw strikeDraw = upload(encoder, strike);
+        // 首次取得法印贴图可能触发 GPU 上传，必须在打开渲染通道前完成。
+        GpuTextureView sealTexture = sealDraw == null ? null
+                : game.getTextureManager().getTexture(DamoclesGeometry.GOC_SEAL).getTextureView();
         var matrix = new Matrix4f(event.getModelViewMatrix());
         var plain = RenderSystem.getDynamicUniforms().writeTransform(matrix);
         var blue = RenderSystem.getDynamicUniforms().writeTransform(matrix, BLUE);
 
         // 本体与泛光共享同一帧几何。墙体深度先复制到遮罩，模糊在遮罩上完成。
-        renderGeometry(game, encoder, mask, true, plain, blue, swordDraw, effectsDraw, sealDraw, strikeDraw);
-        renderGeometry(game, encoder, main, false, plain, plain, swordDraw, effectsDraw, sealDraw, strikeDraw);
+        renderGeometry(encoder, mask, true, plain, blue, swordDraw, effectsDraw, sealDraw, sealTexture, strikeDraw);
+        renderGeometry(encoder, main, false, plain, plain, swordDraw, effectsDraw, sealDraw, sealTexture, strikeDraw);
         screen(encoder, BLUR, mask, halfScratch, 1F / mask.width, 0, 0);
         screen(encoder, BLUR, halfScratch, halfGlow, 0, 1F / halfScratch.height, 0);
         screen(encoder, BLUR, halfGlow, quarterScratch, 1F / halfGlow.width, 0, 0);
@@ -229,8 +233,9 @@ public final class StrikeBloom {
         }
     }
 
-    private static void renderGeometry(Minecraft game, CommandEncoder encoder, RenderTarget target, boolean clear,
-            GpuBufferSlice plain, GpuBufferSlice swordColor, Draw sword, Draw effects, Draw seal, Draw strike) {
+    private static void renderGeometry(CommandEncoder encoder, RenderTarget target, boolean clear,
+            GpuBufferSlice plain, GpuBufferSlice swordColor, Draw sword, Draw effects, Draw seal,
+            GpuTextureView sealTexture, Draw strike) {
         var indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         var sealIndices = seal == null ? null : indices.getBuffer(seal.indices);
         try (var pass = encoder.createRenderPass(() -> "GOC Strike geometry", target.getColorTextureView(),
@@ -241,8 +246,7 @@ public final class StrikeBloom {
                 pass.setPipeline(RenderSystem.getCompiledPipeline(SEAL));
                 pass.setUniform("Projection", RenderSystem.getProjectionMatrixBuffer());
                 pass.setUniform("DynamicTransforms", swordColor);
-                var texture = game.getTextureManager().getTexture(DamoclesGeometry.GOC_SEAL);
-                pass.setUniform("Sampler0", texture.getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+                pass.setUniform("Sampler0", sealTexture, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
                 pass.setVertexBuffer(0, seal.vertices);
                 pass.setIndexBuffer(sealIndices, indices.type());
                 pass.drawIndexed(seal.indices, 1, 0, 0, 0);
