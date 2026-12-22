@@ -4,7 +4,75 @@
 
 # 奇术打击
 
-Minecraft **1.21.1 / NeoForge 21.1.265** 模组，需要 Java 21，客户端和服务器均需安装。
+客户端和服务器均需安装与 Minecraft 版本对应的 GOC Strike JAR。
+
+下表从 1.7.10 开始，列出 40 个 Forge 和 19 个 NeoForge 构建目标。1.20.6 及以前使用 Forge，1.21 起使用 NeoForge。只选与你的游戏版本和加载器一致的一个 JAR。表中未列出的补丁版本没有单独的构建目标。
+
+> **请在临时世界测试。** 奇术打击会清除当前维度中已加载的生物，包括创造模式玩家的背包和装备。只想看法阵时，请在第 116 秒前潜行右键取消。两个物品的注册 ID 保持不变，跨版本存档迁移未经验证。
+
+[实现说明（NeoForge 1.21.1）](docs/implementation-1.21.1.md)
+
+| Minecraft | 加载器构建 | Java | Gradle 任务 |
+| --- | --- | --- | --- |
+| 1.7.10 | Forge 10.13.4.1614 | 8 | `-p ports/forge-1.7.10 build` |
+| 1.8 | Forge 11.14.4.1577 | 8 | `-p ports/forge-1.8 build` |
+| 1.8.8 | Forge 11.15.0.1655 | 8 | `-p ports/forge-1.8.8 build` |
+| 1.8.9 | Forge 11.15.1.2318 | 8 | `-p ports/forge-1.8.9 build` |
+| 1.9 | Forge 12.16.1.1938 | 8 | `-p ports/forge-1.9 build` |
+| 1.9.4 | Forge 12.17.0.2317 | 8 | `-p ports/forge-1.9.4 build` |
+| 1.10 | Forge 12.18.0.2000 | 8 | `-p ports/forge-1.10 build` |
+| 1.10.2 | Forge 12.18.3.2511 | 8 | `-p ports/forge-1.10.2 build` |
+| 1.11 | Forge 13.19.1.2199 | 8 | `-p ports/forge-1.11 build` |
+| 1.11.2 | Forge 13.20.1.2588 | 8 | `-p ports/forge-1.11.2 build` |
+| 1.12 | Forge 14.21.1.2443 | 8 | `-p ports/forge-1.12 build` |
+| 1.12.1 | Forge 14.22.1.2485 | 8 | `-p ports/forge-1.12.1 build` |
+| 1.12.2 | Forge 14.23.5.2847（构建） | 8 | `-p ports/forge-1.12.2 build` |
+| 1.13.2 | Forge 25.0.223 | 8 | `-p ports/forge-1.13.2 build` |
+| 1.14.2 | Forge 26.0.63 | 8 | `-p ports/forge-1.14.2 build` |
+| 1.14.3 | Forge 27.0.60 | 8 | `-p ports/forge-1.14.3 build` |
+| 1.14.4 | Forge 28.2.26 | 8 | `-p ports/forge-1.14.4 build` |
+| 1.15 | Forge 29.0.4 | 8 | `-p ports/forge-1.15 build` |
+| 1.15.1 | Forge 30.0.51 | 8 | `-p ports/forge-1.15.1 build` |
+| 1.15.2 | Forge 31.2.57 | 8 | `-p ports/forge-1.15.2 build` |
+| 1.16.1 | Forge 32.0.108 | 8 | `-p ports/forge-1.16.1 build` |
+| 1.16.2 | Forge 33.0.61 | 8 | `-p ports/forge-1.16.2 build` |
+| 1.16.3 | Forge 34.1.42 | 8 | `-p ports/forge-1.16.3 build` |
+| 1.16.4 | Forge 35.1.37 | 8 | `-p ports/forge-1.16.4 build` |
+| 1.16.5 | Forge 36.2.34 | 8 | `-p ports/forge-1.16.5 build` |
+| 1.17.1 | Forge 37.1.1 | 16 | `:forge-1.17.1:build` |
+| 1.18 | Forge 38.0.17 | 17 | `:forge-1.18:build` |
+| 1.18.1 | Forge 39.1.2 | 17 | `:forge-1.18.1:build` |
+| 1.18.2 | Forge 40.3.12 | 17 | `:forge-1.18.2:build` |
+| 1.19 | Forge 41.1.0 | 17 | `:forge-1.19:build` |
+| 1.19.1 | Forge 42.0.9 | 17 | `:forge-1.19.1:build` |
+| 1.19.2 | Forge 43.5.2 | 17 | `:forge-1.19.2:build` |
+| 1.19.3 | Forge 44.1.23 | 17 | `:forge-1.19.3:build` |
+| 1.19.4 | Forge 45.4.5 | 17 | `:forge-1.19.4:build` |
+| 1.20 | Forge 46.0.14 | 17 | `:forge-1.20:build` |
+| 1.20.1 | Forge 47.4.28 | 17 | `:forge-1.20.1:build` |
+| 1.20.2 | Forge 48.1.0 | 17 | `-p ports/forge-1.20.2 build` |
+| 1.20.3 | Forge 49.0.2 | 17 | `-p ports/forge-1.20.3 build` |
+| 1.20.4 | Forge 49.2.13 | 17 | `-p ports/forge-1.20.4 build` |
+| 1.20.6 | Forge 50.2.17 | 21 | `-p ports/forge-1.20.6 build` |
+| 1.21 | NeoForge 21.0.167 | 21 | `:neoforge-1.21:build` |
+| 1.21.1 | NeoForge 21.1.265 | 21 | `:build` |
+| 1.21.2 | NeoForge 21.2.1-beta | 21 | `:neoforge-1.21.2:build` |
+| 1.21.3 | NeoForge 21.3.100 | 21 | `:neoforge-1.21.3:build` |
+| 1.21.4 | NeoForge 21.4.161 | 21 | `:neoforge-1.21.4:build` |
+| 1.21.5 | NeoForge 21.5.101 | 21 | `:neoforge-1.21.5:build` |
+| 1.21.6 | NeoForge 21.6.20-beta | 21 | `:neoforge-1.21.6:build` |
+| 1.21.7 | NeoForge 21.7.25-beta | 21 | `:neoforge-1.21.7:build` |
+| 1.21.8 | NeoForge 21.8.57 | 21 | `:neoforge-1.21.8:build` |
+| 1.21.9 | NeoForge 21.9.16-beta | 21 | `:neoforge-1.21.9:build` |
+| 1.21.10 | NeoForge 21.10.64 | 21 | `:neoforge-1.21.10:build` |
+| 1.21.11 | NeoForge 21.11.48 | 21 | `:neoforge-1.21.11:build` |
+| 26.1 | NeoForge 26.1.0.19-beta | 25 | `:neoforge-26.1:build` |
+| 26.1.1 | NeoForge 26.1.1.15-beta | 25 | `:neoforge-26.1.1:build` |
+| 26.1.2 | NeoForge 26.1.2.129 | 25 | `:neoforge-26.1.2:build` |
+| 26.2 | NeoForge 26.2.0.95 | 25 | `:neoforge-26.2:build` |
+| 26.3 | NeoForge 26.3.0.115 | 25 | `:neoforge-26.3:build` |
+| 26.4 | NeoForge 26.4.0.34-beta | 25 | `:neoforge-26.4:build` |
+| 26.4.1 | NeoForge 26.4.1.5-beta | 25 | `:neoforge-26.4.1:build` |
 
 ## 使用
 
@@ -40,13 +108,44 @@ Minecraft **1.21.1 / NeoForge 21.1.265** 模组，需要 Java 21，客户端和�
 - 巨剑小幅浮动并旋转五圈，充能让剑柄至剑尖依次变得更亮。充能结束时停转、扩散光环，随后短促上提，并在音乐第 70 秒下刺。
 - 最终打击只抹除被锁定的生物，沿用上方所述的抹除规则。下刺末段拖出短残影，命中时在剑尖闪光并同时播放晶裂和重击，此时配乐短暂压低音量。剑尖停顿约 0.27 秒，双层冲击环从接触点扩散，法阵先震开，剑和徽记随后分解。音乐在第 78 秒结束。多人重叠施放时，附近观众收听最近一场达摩克里斯配乐。
 
+### 旧版 Forge 差异
+
+- 旧版创造模式可在「工具」栏找到两件物品。游戏不支持 `@s` 时，请在 `/give` 中填写玩家名。1.7.10 的提示显示在聊天栏。
+- 1.7.10 没有旁观者模式，1.8 起旁观者免疫打击。1.7.10 和 1.8 系列没有副手，1.9 起支持副手。
+- 1.17 以前使用玻璃破碎声替代紫水晶音效。1.7.10 和 1.12.2 的模糊泛光需要 OpenGL 3.0 和游戏帧缓冲支持，条件不足时仍会绘制发光线条。
+- 1.12.2 使用 Forge 14.23.5.2847 构建，发布 JAR 已在 Forge 14.23.5.2864 服务端验证。客户端和服务器应使用相同版本的 Forge。
+
 ## 构建
 
+用 Java 25 运行 Gradle，Gradle 会从本地工具链选择各版本所需的 JDK。
+
+构建全套版本需要本地的 JDK 8、16、17、21、25。用 Python 3.11 或更新版本运行下列命令会调用仓库内的 Gradle Wrapper，并检查每个发布 JAR 的模组信息、字节码、实体、语言文件、模型、动画、配乐和许可。脚本会查找 Windows 的 `Program Files/Java` 目录，不会自动下载 JDK。
+
 ```powershell
-./gradlew.bat build
+python tools/ports.py
+python tools/ports.py forge-1.8.9 neoforge-26.4.1  # 只构建并检查指定版本
+python tools/ports.py --verify-only                # 只检查已构建的全套发布包
 ```
 
-产物为 `build/libs/gocstrike-1.0.1.jar`。模型和动画已经打包，正常构建不需要 Blender、Unity 或 GIMP。
+也可以单独使用 Gradle。表格中的任务参数接在 `./gradlew.bat` 后面。
+
+```powershell
+./gradlew.bat build                  # 构建根项目包含的版本
+./gradlew.bat -p ports/forge-1.7.10 build  # 用本地 JDK 8 工具链独立构建 Forge 1.7.10
+./gradlew.bat -p ports/forge-1.12.2 build  # 用本地 JDK 8 工具链独立构建 Forge 1.12.2
+./gradlew.bat -p ports/forge-1.16.5 build  # 用本地 JDK 8 工具链独立构建 Forge 1.16.5
+./gradlew.bat :build                 # 只构建 NeoForge 1.21.1
+./gradlew.bat :forge-1.20.1:build    # 只构建 Forge 1.20.1
+./gradlew.bat :neoforge-26.3:build   # 只构建 NeoForge 26.3
+```
+
+如果 Gradle 未自动发现已安装的 JDK，可用 `-Porg.gradle.java.installations.paths` 传入以逗号分隔的 JDK 安装目录。
+
+发布 JAR 统一命名为 `gocstrike-<加载器>-<Minecraft 版本>-<模组版本>.jar`。NeoForge 1.21.1 的 `gocstrike-neoforge-1.21.1-<模组版本>.jar` 位于 `build/libs/`，其他版本的 JAR 位于 `ports/<加载器>-<Minecraft 版本>/build/libs/`。各版本均打包原有模型、动画和配乐。
+
+Forge 1.7.10 和 1.12.2 使用 RetroFuturaGradle 独立构建。表中 1.8 至 1.12.1、1.13.2 至 1.16.5、1.20.2 至 1.20.6 的 Forge 版本使用 Unimined 独立构建。其余版本由根项目构建。安装文件名形如 `gocstrike-forge-<Minecraft 版本>-<模组版本>.jar` 的 JAR。同目录下带 `-dev` 或 `-bundled-dev` 的文件用于开发。
+
+Forge 1.16.3 和 1.16.4 自带的 ModLauncher 在 Java 8u321 及以上可能因 `ManifestEntryVerifier` 在模组加载前退出。Gradle 开发运行使用 ModLauncher 8.1.3 修复该问题。安装发布 JAR 时，游戏实例仍需使用与 Forge 启动器兼容的 Java 8 运行时。 [ModLauncher 上游问题](https://github.com/McModLauncher/modlauncher/issues/91)
 
 ## 动画来源与再生成
 

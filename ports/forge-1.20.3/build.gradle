@@ -1,0 +1,11 @@
+plugins {
+    id 'java'
+    id 'xyz.wagyourtail.unimined' version '1.4.1'
+}
+
+ext.forgeVersion = '49.0.2'
+ext.packFormat = 22
+ext.dataPackFormat = 26
+ext.fmlVersion = '0'
+ext.entrypointSources = 'ports/forge-1.20/src/main/java'
+apply from: '../forge-1.20-late-shared/forge.gradle'

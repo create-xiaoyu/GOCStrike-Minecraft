@@ -1,0 +1,21 @@
+apply from: '../forge-1.12-shared/forge.gradle'
+
+tasks.named('processResources', ProcessResources) {
+    // 1.8 的声音类别写在 sounds.json，语言文件的地区码仍使用大写。
+    filesMatching('assets/gocstrike/sounds.json') {
+        filter { line -> line.replace('"sounds": [', '"category": "music", "sounds": [') }
+    }
+    filesMatching('assets/gocstrike/lang/*.lang') {
+        name = name.replace('_us.lang', '_US.lang').replace('_cn.lang', '_CN.lang')
+    }
+    filesMatching('pack.mcmeta') {
+        filter { line -> line.replace('"pack_format": 3', '"pack_format": 1') }
+    }
+    filesMatching('assets/gocstrike/models/item/thaumaturgic_strike.json') {
+        filter { line -> line.replace('item/generated', 'builtin/generated') }
+    }
+    filesMatching('assets/gocstrike/models/item/damocles_sword.json') {
+        filter { line -> line.replace('builtin/entity', 'builtin/generated').replace('"particle"', '"layer0"')
+                .replace('firstperson_righthand', 'firstperson').replace('thirdperson_righthand', 'thirdperson') }
+    }
+}

@@ -1,0 +1,24 @@
+group = rootProject.mod_group_id
+version = rootProject.mod_version
+base.archivesName = "gocstrike-${project.name}"
+java.toolchain.languageVersion = JavaLanguageVersion.of(project.findProperty('portJavaVersion') ?: 17)
+
+def minecraftVersion = project.name.substring('forge-'.length())
+def forgeVersion = project.ext.forgeVersion
+legacyForge {
+    version = "${minecraftVersion}-${forgeVersion}"
+    runs {
+        client { client() }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+    mods {
+        gocstrike {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+apply from: rootProject.file('ports/forge-1.20-shared/sources.gradle')

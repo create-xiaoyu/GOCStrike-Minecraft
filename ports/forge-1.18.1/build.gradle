@@ -1,0 +1,6 @@
+plugins {
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+ext.forgeVersion = '39.1.2'
+apply from: rootProject.file('ports/forge-1.18-early-shared/forge.gradle')

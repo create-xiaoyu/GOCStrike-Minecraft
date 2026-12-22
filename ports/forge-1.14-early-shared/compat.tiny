@@ -1,0 +1,748 @@
+tiny	2	0	searge	gocstrike_compat
+c	com/mojang/blaze3d/platform/GlStateManager	com/mojang/blaze3d/platform/GlStateManager
+	m	(I)Lcom/mojang/blaze3d/platform/GlStateManager$BooleanState;	func_199933_B	lambda$static$2
+	m	(I)[Lcom/mojang/blaze3d/platform/GlStateManager$BooleanState;	func_199930_A	lambda$static$3
+	m	(Ljava/nio/FloatBuffer;)V	func_209236_b	lambda$static$1
+	m	(Ljava/nio/FloatBuffer;)V	func_209238_c	lambda$static$0
+c	net/minecraft/block/BlockState	net/minecraft/world/level/block/state/BlockState
+	m	(Lnet/minecraft/util/Rotation;)Lnet/minecraft/block/BlockState;	func_185907_a	rotate
+	m	(Lnet/minecraft/world/World;Lnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/util/Hand;Lnet/minecraft/util/math/BlockRayTraceResult;)Z	func_215687_a	use
+	m	(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Ljava/util/Random;)V	func_196940_a	tick
+c	net/minecraft/client/MainWindow	com/mojang/blaze3d/platform/Window
+	f	I	field_198127_n	x
+	f	I	field_198128_o	y
+	f	I	field_198129_p	width
+	f	I	field_198130_q	height
+	f	Lnet/minecraft/client/renderer/IWindowEventListener;	field_198116_c	minecraft
+	f	Lorg/apache/logging/log4j/Logger;	field_198114_a	LOGGER
+	m	()I	func_198087_p	getGuiScaledHeight
+	m	()I	func_198107_o	getGuiScaledWidth
+	m	()J	func_198092_i	getWindow
+c	net/minecraft/client/Minecraft	net/minecraft/client/Minecraft
+	f	I	field_71420_M	frames
+	f	Lnet/minecraft/client/MinecraftGame;	field_213274_aO	game
+	f	Lnet/minecraft/client/entity/player/ClientPlayerEntity;	field_71439_g	player
+	f	Lnet/minecraft/client/gui/FontRenderer;	field_71466_p	font
+	f	Lnet/minecraft/client/gui/IngameGui;	field_71456_v	gui
+	f	Lnet/minecraft/client/renderer/GameRenderer;	field_71460_t	gameRenderer
+	f	Lnet/minecraft/client/world/ClientWorld;	field_71441_e	level
+	f	Lorg/apache/logging/log4j/Logger;	field_147123_G	LOGGER
+	f	Z	field_142025_a	ON_OSX
+	m	()I	func_213247_aS	lambda$new$0
+	m	()Lnet/minecraft/client/Minecraft;	func_71410_x	getInstance
+	m	()Lnet/minecraft/client/audio/MusicTicker;	func_181535_r	getMusicManager
+	m	()Lnet/minecraft/client/audio/SoundHandler;	func_147118_V	getSoundManager
+	m	()Lnet/minecraft/client/renderer/texture/TextureManager;	func_110434_K	getTextureManager
+	m	()Lnet/minecraft/client/shader/Framebuffer;	func_147110_a	getMainRenderTarget
+	m	()Lnet/minecraft/entity/Entity;	func_175606_aa	getCameraEntity
+	m	()V	func_71384_a	init
+	m	()V	func_71400_g	stop
+	m	()V	func_71407_l	tick
+	m	()Z	func_71379_u	useAmbientOcclusion
+c	net/minecraft/client/audio/AudioStreamManager	net/minecraft/client/sounds/SoundBufferLibrary
+	m	()V	func_217912_a	clear
+	m	(Lnet/minecraft/util/ResourceLocation;)Ljava/util/concurrent/CompletableFuture;	func_217917_b	getStream
+	m	(Lnet/minecraft/util/ResourceLocation;)Lnet/minecraft/client/audio/IAudioStream;	func_217915_c	lambda$getStream$2
+c	net/minecraft/client/audio/IAmbientSoundHandler	net/minecraft/client/resources/sounds/AmbientSoundHandler
+	m	()V	func_204253_a	tick
+c	net/minecraft/client/audio/IAudioStream	net/minecraft/client/sounds/AudioStream
+	m	()Ljava/nio/ByteBuffer;	func_216453_b	readAll
+	m	()Ljavax/sound/sampled/AudioFormat;	func_216454_a	getFormat
+	m	(I)Ljava/nio/ByteBuffer;	func_216455_a	read
+c	net/minecraft/client/audio/ISound	net/minecraft/client/resources/sounds/SoundInstance
+	m	()Lnet/minecraft/client/audio/Sound;	func_184364_b	getSound
+	m	()Lnet/minecraft/util/ResourceLocation;	func_147650_b	getLocation
+	m	()Lnet/minecraft/util/SoundCategory;	func_184365_d	getSource
+c	net/minecraft/client/audio/ISound$AttenuationType	net/minecraft/client/resources/sounds/SoundInstance$Attenuation
+c	net/minecraft/client/audio/ISoundEventAccessor	net/minecraft/client/sounds/Weighted
+	m	()Ljava/lang/Object;	func_148720_g	getSound
+c	net/minecraft/client/audio/ITickableSound	net/minecraft/client/resources/sounds/TickableSoundInstance
+	m	()V	func_73660_a	tick
+	m	()Z	func_147667_k	isStopped
+c	net/minecraft/client/audio/LocatableSound	net/minecraft/client/resources/sounds/AbstractSoundInstance
+	f	F	field_147658_f	z
+	f	F	field_147660_d	x
+	f	F	field_147661_e	y
+	f	F	field_147662_b	volume
+	f	Lnet/minecraft/client/audio/ISound$AttenuationType;	field_147666_i	attenuation
+	f	Lnet/minecraft/client/audio/Sound;	field_184367_a	sound
+	f	Lnet/minecraft/util/SoundCategory;	field_184368_b	source
+	f	Z	field_147659_g	looping
+	f	Z	field_217862_m	relative
+	m	()Lnet/minecraft/client/audio/Sound;	func_184364_b	getSound
+	m	()Lnet/minecraft/util/ResourceLocation;	func_147650_b	getLocation
+	m	()Lnet/minecraft/util/SoundCategory;	func_184365_d	getSource
+c	net/minecraft/client/audio/MusicTicker	net/minecraft/client/sounds/MusicManager
+	f	Lnet/minecraft/client/Minecraft;	field_147677_b	minecraft
+	m	()V	func_209200_a	stopPlaying
+	m	()V	func_73660_a	tick
+c	net/minecraft/client/audio/Sound	net/minecraft/client/resources/sounds/Sound
+	f	F	field_188727_b	volume
+	f	I	field_188729_d	weight
+	f	Lnet/minecraft/client/audio/Sound$Type;	field_188730_e	type
+	f	Z	field_188731_f	stream
+	m	()Ljava/lang/Object;	func_148720_g	getSound
+	m	()Lnet/minecraft/client/audio/Sound$Type;	func_188722_g	getType
+	m	()Lnet/minecraft/client/audio/Sound;	func_148720_g	getSound
+	m	()Lnet/minecraft/util/ResourceLocation;	func_188719_a	getLocation
+	m	()Lnet/minecraft/util/ResourceLocation;	func_188721_b	getPath
+c	net/minecraft/client/audio/SoundEngine	net/minecraft/client/sounds/SoundEngine
+	f	I	field_148618_g	tickCount
+	f	Lorg/apache/logging/log4j/Logger;	field_148621_b	LOGGER
+	m	(Lnet/minecraft/client/audio/ISound;)V	func_148602_b	stop
+	m	(Lnet/minecraft/client/audio/ISound;)V	func_148611_c	play
+	m	(Lnet/minecraft/client/audio/ISound;)Z	func_217933_b	isActive
+	m	(Lnet/minecraft/util/ResourceLocation;Lnet/minecraft/util/SoundCategory;)V	func_195855_a	stop
+	m	(Z)V	func_217921_a	tick
+c	net/minecraft/client/audio/SoundHandler	net/minecraft/client/sounds/SoundManager
+	f	Ljava/util/Map;	field_147697_e	registry
+	f	Lorg/apache/logging/log4j/Logger;	field_147698_b	LOGGER
+	m	()Lorg/apache/logging/log4j/Logger;	func_215291_g	access$100
+	m	()V	func_147690_c	stop
+	m	(Ljava/lang/Object;Lnet/minecraft/resources/IResourceManager;Lnet/minecraft/profiler/IProfiler;)V	func_212853_a_	apply
+	m	(Lnet/minecraft/client/audio/ISound;)V	func_147682_a	play
+	m	(Lnet/minecraft/client/audio/ISound;)V	func_147683_b	stop
+	m	(Lnet/minecraft/client/audio/ISound;)Z	func_215294_c	isActive
+	m	(Lnet/minecraft/client/audio/Sound;Lnet/minecraft/util/ResourceLocation;Lnet/minecraft/resources/IResourceManager;)Z	func_215295_a	access$200
+	m	(Lnet/minecraft/client/audio/SoundHandler$Loader;Lnet/minecraft/resources/IResourceManager;Lnet/minecraft/profiler/IProfiler;)V	func_212853_a_	apply
+	m	(Lnet/minecraft/resources/IResourceManager;Lnet/minecraft/profiler/IProfiler;)Ljava/lang/Object;	func_212854_a_	prepare
+	m	(Lnet/minecraft/resources/IResourceManager;Lnet/minecraft/profiler/IProfiler;)Lnet/minecraft/client/audio/SoundHandler$Loader;	func_212854_a_	prepare
+	m	(Lnet/minecraft/util/ResourceLocation;Lnet/minecraft/util/SoundCategory;)V	func_195478_a	stop
+	m	(Z)V	func_215290_a	tick
+c	net/minecraft/client/audio/TickableSound	net/minecraft/client/resources/sounds/AbstractTickableSoundInstance
+	f	Z	field_147668_j	stopped
+	m	()Z	func_147667_k	isStopped
+c	net/minecraft/client/entity/player/ClientPlayerEntity	net/minecraft/client/player/LocalPlayer
+	f	Lnet/minecraft/client/Minecraft;	field_71159_c	minecraft
+	f	Lnet/minecraft/client/network/play/ClientPlayNetHandler;	field_71174_a	connection
+	f	Lnet/minecraft/util/MovementInput;	field_71158_b	input
+	m	()V	func_184210_p	stopRiding
+	m	()V	func_70071_h_	tick
+	m	()V	func_71053_j	closeContainer
+	m	()Z	func_70093_af	isSneaking
+	m	(Ljava/lang/String;)V	func_71165_d	chat
+	m	(Lnet/minecraft/entity/MoverType;Lnet/minecraft/util/math/Vec3d;)V	func_213315_a	move
+	m	(Lnet/minecraft/util/SoundEvent;FF)V	func_184185_a	playSound
+	m	(Lnet/minecraft/util/text/ITextComponent;Z)V	func_146105_b	displayClientMessage
+c	net/minecraft/client/gui/AbstractGui	net/minecraft/client/gui/GuiComponent
+c	net/minecraft/client/gui/FontRenderer	net/minecraft/client/gui/Font
+	m	(Ljava/lang/String;)I	func_78256_a	width
+	m	(Ljava/lang/String;FFI)I	func_175063_a	drawShadow
+	m	(Ljava/lang/String;FFI)I	func_211126_b	draw
+	m	(Ljava/lang/String;I)Ljava/util/List;	func_78271_c	split
+c	net/minecraft/client/network/play/IClientPlayNetHandler	net/minecraft/network/protocol/game/ClientGamePacketListener
+c	net/minecraft/client/renderer/ActiveRenderInfo	net/minecraft/client/Camera
+	f	F	field_216797_i	xRot
+	f	F	field_216798_j	yRot
+	f	Lnet/minecraft/entity/Entity;	field_216791_c	entity
+	f	Lnet/minecraft/util/math/Vec3d;	field_216792_d	position
+	f	Lnet/minecraft/world/IBlockReader;	field_216790_b	level
+	m	()Lnet/minecraft/entity/Entity;	func_216773_g	getEntity
+	m	()Lnet/minecraft/util/math/Vec3d;	func_216785_c	getPosition
+	m	()V	func_216783_a	tick
+	m	(DDD)V	func_216782_a	move
+	m	(Lnet/minecraft/world/IBlockReader;Lnet/minecraft/entity/Entity;ZZF)V	func_216772_a	setup
+c	net/minecraft/client/renderer/BlockModelShapes	net/minecraft/client/renderer/block/BlockModelShaper
+	m	(Lnet/minecraft/block/BlockState;)Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;	func_178122_a	getParticleIcon
+c	net/minecraft/client/renderer/GameRenderer	net/minecraft/client/renderer/GameRenderer
+	f	I	field_78529_t	tick
+	f	Lnet/minecraft/client/Minecraft;	field_78531_r	minecraft
+	f	Lorg/apache/logging/log4j/Logger;	field_147710_q	LOGGER
+	m	()Lnet/minecraft/client/Minecraft;	func_205000_l	getMinecraft
+	m	()Lnet/minecraft/client/renderer/ActiveRenderInfo;	func_215316_n	getMainCamera
+	m	()V	func_78464_a	tick
+	m	(FJ)V	func_181560_a	render
+	m	(FJZ)V	func_195458_a	render
+c	net/minecraft/client/renderer/culling/ICamera	net/minecraft/client/renderer/culling/Culler
+	m	(DDD)V	func_78547_a	prepare
+c	net/minecraft/client/renderer/entity/EntityRenderer	net/minecraft/client/renderer/entity/EntityRenderer
+	m	(Lnet/minecraft/entity/Entity;)Lnet/minecraft/util/ResourceLocation;	func_110775_a	getTextureLocation
+	m	(Lnet/minecraft/entity/Entity;)Z	func_180548_c	bindTexture
+	m	(Lnet/minecraft/entity/Entity;DDDFF)V	func_76986_a	render
+	m	(Lnet/minecraft/entity/Entity;Lnet/minecraft/client/renderer/culling/ICamera;DDD)Z	func_177071_a	shouldRender
+	m	(Lnet/minecraft/util/ResourceLocation;)V	func_110776_a	bindTexture
+	m	(Lnet/minecraft/util/math/AxisAlignedBB;DDD)V	func_76978_a	render
+c	net/minecraft/client/renderer/entity/EntityRendererManager	net/minecraft/client/renderer/entity/EntityRenderDispatcher
+	f	Lnet/minecraft/client/gui/FontRenderer;	field_78736_p	font
+	f	Lnet/minecraft/client/renderer/ActiveRenderInfo;	field_217783_c	camera
+	f	Lnet/minecraft/world/World;	field_78722_g	level
+	m	(DDD)D	func_78714_a	distanceToSqr
+	m	(Ljava/lang/Class;Lnet/minecraft/client/renderer/entity/EntityRenderer;)V	func_217782_a	register
+	m	(Lnet/minecraft/entity/Entity;DDDFFZ)V	func_188391_a	render
+	m	(Lnet/minecraft/entity/Entity;FZ)V	func_188388_a	render
+	m	(Lnet/minecraft/entity/Entity;Lnet/minecraft/client/renderer/culling/ICamera;DDD)Z	func_178635_a	shouldRender
+	m	(Lnet/minecraft/world/World;Lnet/minecraft/client/gui/FontRenderer;Lnet/minecraft/client/renderer/ActiveRenderInfo;Lnet/minecraft/entity/Entity;Lnet/minecraft/client/GameSettings;)V	func_217781_a	prepare
+c	net/minecraft/client/renderer/model/BakedQuad	net/minecraft/client/renderer/block/model/BakedQuad
+	f	Lnet/minecraft/util/Direction;	field_178214_c	direction
+	f	[I	field_178215_a	vertices
+c	net/minecraft/client/renderer/model/IBakedModel	net/minecraft/client/resources/model/BakedModel
+	m	()Lnet/minecraft/client/renderer/model/ItemCameraTransforms;	func_177552_f	getTransforms
+	m	()Lnet/minecraft/client/renderer/model/ItemOverrideList;	func_188617_f	getOverrides
+	m	()Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;	func_177554_e	getParticleIcon
+	m	()Z	func_177555_b	useAmbientOcclusion
+	m	()Z	func_177556_c	isGui3d
+	m	()Z	func_188618_c	isCustomRenderer
+	m	(Lnet/minecraft/block/BlockState;Lnet/minecraft/util/Direction;Ljava/util/Random;)Ljava/util/List;	func_200117_a	getQuads
+c	net/minecraft/client/renderer/model/ItemCameraTransforms	net/minecraft/client/renderer/block/model/ItemTransforms
+	f	Lnet/minecraft/client/renderer/model/ItemTransformVec3f;	field_178353_d	head
+	f	Lnet/minecraft/client/renderer/model/ItemTransformVec3f;	field_178354_e	gui
+	m	(Lnet/minecraft/client/renderer/model/ItemCameraTransforms$TransformType;)Lnet/minecraft/client/renderer/model/ItemTransformVec3f;	func_181688_b	getTransform
+	m	(Lnet/minecraft/client/renderer/model/ItemCameraTransforms$TransformType;)V	func_181689_a	apply
+	m	(Lnet/minecraft/client/renderer/model/ItemTransformVec3f;Z)V	func_188034_a	apply
+c	net/minecraft/client/renderer/model/ItemOverrideList	net/minecraft/client/renderer/block/model/ItemOverrides
+	f	Lnet/minecraft/client/renderer/model/ItemOverrideList;	field_188022_a	EMPTY
+	m	(Ljava/util/function/Function;Lnet/minecraft/client/renderer/model/BlockModel;Lnet/minecraft/client/renderer/model/ModelBakery;Lnet/minecraft/client/renderer/model/ItemOverride;)Lnet/minecraft/client/renderer/model/IBakedModel;	func_217649_a	lambda$new$0
+c	net/minecraft/client/renderer/model/ItemTransformVec3f	net/minecraft/client/renderer/block/model/ItemTransform
+	f	Lnet/minecraft/client/renderer/Vector3f;	field_178363_d	scale
+	f	Lnet/minecraft/client/renderer/Vector3f;	field_178364_b	rotation
+	f	Lnet/minecraft/client/renderer/Vector3f;	field_178365_c	translation
+c	net/minecraft/client/renderer/model/ModelResourceLocation	net/minecraft/client/resources/model/ModelResourceLocation
+c	net/minecraft/client/renderer/texture/AtlasTexture	net/minecraft/client/renderer/texture/TextureAtlas
+	f	Ljava/lang/String;	field_94254_c	path
+	f	Lorg/apache/logging/log4j/Logger;	field_147635_d	LOGGER
+	m	()V	func_110550_d	tick
+	m	(Lnet/minecraft/resources/IResourceManager;)V	func_195413_a	load
+	m	(Lnet/minecraft/resources/IResourceManager;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)Z	func_195422_a	load
+c	net/minecraft/client/renderer/texture/TextureAtlasSprite	net/minecraft/client/renderer/texture/TextureAtlasSprite
+	f	F	field_110977_n	v0
+	f	F	field_110978_o	v1
+	f	F	field_110979_l	u0
+	f	F	field_110980_m	u1
+	f	I	field_110973_g	frame
+	f	I	field_110974_d	y
+	f	I	field_110975_c	x
+	f	I	field_130223_c	width
+	f	I	field_130224_d	height
+	f	Lnet/minecraft/util/ResourceLocation;	field_110984_i	name
+	m	()Lnet/minecraft/util/ResourceLocation;	func_195668_m	getName
+	m	(IIII)Lcom/mojang/datafixers/util/Pair;	func_217788_b	getFrameSize
+	m	(IIII)V	func_217789_a	init
+	m	([F)V	func_203415_a	lambda$static$0
+c	net/minecraft/client/renderer/texture/TextureManager	net/minecraft/client/renderer/texture/TextureManager
+	f	Lorg/apache/logging/log4j/Logger;	field_147646_a	LOGGER
+	m	()V	func_110550_d	tick
+	m	(Ljava/lang/String;Lnet/minecraft/client/renderer/texture/DynamicTexture;)Lnet/minecraft/util/ResourceLocation;	func_110578_a	register
+	m	(Lnet/minecraft/util/ResourceLocation;)V	func_110577_a	bind
+	m	(Lnet/minecraft/util/ResourceLocation;Lnet/minecraft/client/renderer/texture/ITextureObject;)Z	func_110579_a	register
+	m	(Lnet/minecraft/util/ResourceLocation;Lnet/minecraft/client/renderer/texture/ITickableTextureObject;)Z	func_110580_a	register
+c	net/minecraft/client/renderer/tileentity/ItemStackTileEntityRenderer	net/minecraft/client/renderer/EntityBlockRenderer
+	m	(I)[Lnet/minecraft/tileentity/ShulkerBoxTileEntity;	func_199929_a	lambda$static$0
+	m	(Lnet/minecraft/item/ItemStack;)V	func_179022_a	renderByItem
+c	net/minecraft/client/shader/Framebuffer	com/mojang/blaze3d/pipeline/RenderTarget
+	f	I	field_147616_f	frameBufferId
+	f	I	field_147617_g	colorTextureId
+	f	I	field_147618_d	viewHeight
+	f	I	field_147620_b	height
+	f	I	field_147621_c	viewWidth
+	f	I	field_147622_a	width
+	f	Z	field_147619_e	useDepth
+	m	()V	func_147608_a	destroyBuffers
+	m	(FFFF)V	func_147604_a	setClearColor
+	m	(I)V	func_147607_a	setFilterMode
+	m	(Z)V	func_216493_b	clear
+c	net/minecraft/client/util/ITooltipFlag	net/minecraft/world/item/TooltipFlag
+c	net/minecraft/client/world/ClientWorld	net/minecraft/client/multiplayer/MultiPlayerLevel
+	f	Ljava/util/List;	field_217431_w	players
+	f	Lnet/minecraft/client/Minecraft;	field_73037_M	minecraft
+	f	Lnet/minecraft/client/network/play/ClientPlayNetHandler;	field_73035_a	connection
+	m	()Ljava/lang/Iterable;	func_217416_b	entitiesForRendering
+	m	()Ljava/util/List;	func_217369_A	players
+	m	()Lnet/minecraft/client/multiplayer/ClientChunkProvider;	func_72863_F	getChunkSource
+	m	()Lnet/minecraft/world/chunk/AbstractChunkProvider;	func_72863_F	getChunkSource
+	m	()V	func_72882_A	disconnect
+	m	(I)Lnet/minecraft/entity/Entity;	func_73045_a	getEntity
+	m	(ILnet/minecraft/world/World;Lnet/minecraft/world/dimension/Dimension;)Lnet/minecraft/world/chunk/AbstractChunkProvider;	func_217422_a	lambda$new$0
+	m	(Ljava/util/function/BooleanSupplier;)V	func_72835_b	tick
+	m	(Lnet/minecraft/entity/player/PlayerEntity;DDDLnet/minecraft/util/SoundEvent;Lnet/minecraft/util/SoundCategory;FF)V	func_184148_a	playSound
+	m	(Lnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/entity/Entity;Lnet/minecraft/util/SoundEvent;Lnet/minecraft/util/SoundCategory;FF)V	func_217384_a	playSound
+	m	(Lnet/minecraft/world/chunk/Chunk;)V	func_217409_a	unload
+c	net/minecraft/entity/Entity	net/minecraft/world/entity/Entity
+	f	D	field_70161_v	z
+	f	D	field_70163_u	y
+	f	D	field_70165_t	x
+	f	D	field_70166_s	zo
+	f	D	field_70167_r	yo
+	f	D	field_70169_q	xo
+	f	F	field_70125_A	xRot
+	f	F	field_70143_R	fallDistance
+	f	F	field_70177_z	yRot
+	f	I	field_145783_c	id
+	f	I	field_70173_aa	tickCount
+	f	Lnet/minecraft/entity/EntityType;	field_200606_g	type
+	f	Lnet/minecraft/network/datasync/EntityDataManager;	field_70180_af	entityData
+	f	Lnet/minecraft/world/World;	field_70170_p	level
+	f	Lnet/minecraft/world/dimension/DimensionType;	field_71093_bK	dimension
+	f	Lorg/apache/logging/log4j/Logger;	field_184243_a	LOGGER
+	f	Z	field_70128_L	removed
+	f	Z	field_70145_X	noPhysics
+	f	Z	field_70158_ak	noCulling
+	m	()F	func_213302_cg	getBbHeight
+	m	()I	func_145782_y	getId
+	m	()Ljava/util/UUID;	func_110124_au	getUUID
+	m	()Lnet/minecraft/entity/EntityType;	func_200600_R	getType
+	m	()Lnet/minecraft/network/IPacket;	func_213297_N	getAddEntityPacket
+	m	()Lnet/minecraft/util/math/AxisAlignedBB;	func_174813_aQ	getBoundingBox
+	m	()Lnet/minecraft/util/math/AxisAlignedBB;	func_184177_bl	getBoundingBoxForCulling
+	m	()Lnet/minecraft/util/math/Vec3d;	func_213303_ch	position
+	m	()Lnet/minecraft/util/math/Vec3d;	func_213322_ci	getDeltaMovement
+	m	()Lnet/minecraft/util/math/Vec3d;	func_70040_Z	getLookAngle
+	m	()Lnet/minecraft/util/text/ITextComponent;	func_200200_C_	getName
+	m	()V	func_174812_G	kill
+	m	()V	func_184210_p	stopRiding
+	m	()V	func_70071_h_	tick
+	m	()V	func_70088_a	defineSynchedData
+	m	()V	func_70106_y	remove
+	m	()Z	func_175149_v	isSpectator
+	m	()Z	func_70045_F	fireImmune
+	m	()Z	func_70067_L	isPickable
+	m	()Z	func_70089_S	isAlive
+	m	()Z	func_70093_af	isSneaking
+	m	(D)Z	func_70112_a	shouldRenderAtSqrDistance
+	m	(DDD)D	func_70092_e	distanceToSqr
+	m	(DDD)V	func_213293_j	setDeltaMovement
+	m	(DDD)V	func_70107_b	setPos
+	m	(DDD)V	func_70634_a	teleportTo
+	m	(DDD)Z	func_145770_h	shouldRender
+	m	(DDDFF)V	func_70012_b	moveTo
+	m	(F)Lnet/minecraft/util/math/Vec3d;	func_174824_e	getEyePosition
+	m	(F)Lnet/minecraft/util/math/Vec3d;	func_70676_i	getViewVector
+	m	(Lnet/minecraft/entity/Entity;)D	func_70068_e	distanceToSqr
+	m	(Lnet/minecraft/entity/Entity;)F	func_70032_d	distanceTo
+	m	(Lnet/minecraft/entity/MoverType;Lnet/minecraft/util/math/Vec3d;)V	func_213315_a	move
+	m	(Lnet/minecraft/nbt/CompoundNBT;)V	func_213281_b	addAdditionalSaveData
+	m	(Lnet/minecraft/nbt/CompoundNBT;)V	func_70020_e	load
+	m	(Lnet/minecraft/nbt/CompoundNBT;)V	func_70037_a	readAdditionalSaveData
+	m	(Lnet/minecraft/util/DamageSource;)Z	func_180431_b	isInvulnerableTo
+	m	(Lnet/minecraft/util/Rotation;)F	func_184229_a	rotate
+	m	(Lnet/minecraft/util/SoundEvent;FF)V	func_184185_a	playSound
+	m	(Lnet/minecraft/util/math/BlockPos;FF)V	func_174828_a	moveTo
+	m	(Lnet/minecraft/util/math/Vec3d;)D	func_195048_a	distanceToSqr
+	m	(Lnet/minecraft/util/math/Vec3d;)V	func_213317_d	setDeltaMovement
+	m	(Z)V	func_184224_h	setInvulnerable
+	m	(Z)V	func_189654_d	setNoGravity
+	f	Lnet/minecraft/nbt/CompoundNBT;	entityData	forgePersistentData
+c	net/minecraft/entity/EntityClassification	net/minecraft/world/entity/MobCategory
+	f	I	field_75606_e	max
+	f	Ljava/lang/String;	field_220365_j	name
+	m	()Ljava/lang/String;	func_220363_a	getName
+	m	(Lnet/minecraft/entity/EntityClassification;)Lnet/minecraft/entity/EntityClassification;	func_220362_a	lambda$static$0
+c	net/minecraft/entity/EntityType	net/minecraft/world/entity/EntityType
+	f	Lorg/apache/logging/log4j/Logger;	field_200731_aJ	LOGGER
+	f	Z	field_220357_bd	fireImmune
+	m	()Lorg/apache/logging/log4j/Logger;	func_206831_d	access$000
+	m	()Z	func_220338_c	fireImmune
+	m	(ILnet/minecraft/world/World;)Lnet/minecraft/entity/Entity;	func_200717_a	create
+	m	(Ljava/lang/String;Lnet/minecraft/entity/EntityType$Builder;)Lnet/minecraft/entity/EntityType;	func_200712_a	register
+	m	(Lnet/minecraft/nbt/CompoundNBT;Lnet/minecraft/world/World;)Ljava/util/Optional;	func_220330_a	create
+	m	(Lnet/minecraft/world/World;)Lnet/minecraft/entity/Entity;	func_200721_a	create
+	m	(Lnet/minecraft/world/World;Lnet/minecraft/entity/EntityType;)Lnet/minecraft/entity/Entity;	func_200719_a	create
+	m	(Lnet/minecraft/world/World;Lnet/minecraft/nbt/CompoundNBT;Lnet/minecraft/util/text/ITextComponent;Lnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/entity/SpawnReason;ZZ)Lnet/minecraft/entity/Entity;	func_220349_b	create
+c	net/minecraft/entity/EntityType$Builder	net/minecraft/world/entity/EntityType$Builder
+	f	Z	field_220325_e	fireImmune
+	m	()Lnet/minecraft/entity/EntityType$Builder;	func_200705_b	noSummon
+	m	()Lnet/minecraft/entity/EntityType$Builder;	func_200706_c	noSave
+	m	()Lnet/minecraft/entity/EntityType$Builder;	func_220320_c	fireImmune
+	m	(FF)Lnet/minecraft/entity/EntityType$Builder;	func_220321_a	sized
+	m	(Ljava/lang/String;)Lnet/minecraft/entity/EntityType;	func_206830_a	build
+	m	(Lnet/minecraft/entity/EntityType$IFactory;Lnet/minecraft/entity/EntityClassification;)Lnet/minecraft/entity/EntityType$Builder;	func_220322_a	of
+c	net/minecraft/entity/EntityType$IFactory	net/minecraft/world/entity/EntityType$EntityFactory
+c	net/minecraft/entity/LivingEntity	net/minecraft/world/entity/LivingEntity
+	m	()Lnet/minecraft/network/IPacket;	func_213297_N	getAddEntityPacket
+	m	()V	func_174812_G	kill
+	m	()V	func_184210_p	stopRiding
+	m	()V	func_70071_h_	tick
+	m	()V	func_70088_a	defineSynchedData
+	m	()Z	func_70067_L	isPickable
+	m	()Z	func_70089_S	isAlive
+	m	(Lnet/minecraft/nbt/CompoundNBT;)V	func_213281_b	addAdditionalSaveData
+	m	(Lnet/minecraft/nbt/CompoundNBT;)V	func_70037_a	readAdditionalSaveData
+	m	(Lnet/minecraft/util/Hand;)Lnet/minecraft/item/ItemStack;	func_184586_b	getItemInHand
+c	net/minecraft/entity/item/ItemEntity	net/minecraft/world/entity/item/ItemEntity
+	f	Ljava/util/UUID;	field_145802_g	owner
+	m	()Lnet/minecraft/item/ItemStack;	func_92059_d	getItem
+	m	()Lnet/minecraft/network/IPacket;	func_213297_N	getAddEntityPacket
+	m	()Lnet/minecraft/util/text/ITextComponent;	func_200200_C_	getName
+	m	()V	func_70071_h_	tick
+	m	()V	func_70088_a	defineSynchedData
+	m	(Lnet/minecraft/nbt/CompoundNBT;)V	func_213281_b	addAdditionalSaveData
+	m	(Lnet/minecraft/nbt/CompoundNBT;)V	func_70037_a	readAdditionalSaveData
+c	net/minecraft/entity/player/PlayerEntity	net/minecraft/world/entity/player/Player
+	f	F	field_71109_bG	bob
+	f	Lnet/minecraft/entity/player/PlayerInventory;	field_71071_by	inventory
+	f	Lnet/minecraft/inventory/container/PlayerContainer;	field_71069_bz	inventoryMenu
+	m	()Lnet/minecraft/util/CooldownTracker;	func_184811_cZ	getCooldowns
+	m	()Lnet/minecraft/util/text/ITextComponent;	func_200200_C_	getName
+	m	()V	func_184210_p	stopRiding
+	m	()V	func_70071_h_	tick
+	m	()V	func_70088_a	defineSynchedData
+	m	()V	func_70106_y	remove
+	m	()V	func_71053_j	closeContainer
+	m	()Z	func_175149_v	isSpectator
+	m	(Lnet/minecraft/nbt/CompoundNBT;)V	func_213281_b	addAdditionalSaveData
+	m	(Lnet/minecraft/nbt/CompoundNBT;)V	func_70037_a	readAdditionalSaveData
+	m	(Lnet/minecraft/util/SoundEvent;FF)V	func_184185_a	playSound
+	m	(Lnet/minecraft/util/text/ITextComponent;Z)V	func_146105_b	displayClientMessage
+c	net/minecraft/entity/player/PlayerInventory	net/minecraft/world/entity/player/Inventory
+	f	Lnet/minecraft/entity/player/PlayerEntity;	field_70458_d	player
+	m	()Lnet/minecraft/util/text/ITextComponent;	func_200200_C_	getName
+	m	()V	func_174888_l	clearContent
+	m	()V	func_70296_d	setChanged
+	m	()V	func_70429_k	tick
+	m	()Z	func_191420_l	isEmpty
+	m	(I)Lnet/minecraft/item/ItemStack;	func_70301_a	getItem
+	m	(ILnet/minecraft/item/ItemStack;)Z	func_191971_c	add
+	m	(Ljava/util/function/Predicate;I)I	func_195408_a	clearInventory
+	m	(Lnet/minecraft/item/ItemStack;)V	func_70437_b	setCarried
+	m	(Lnet/minecraft/item/ItemStack;)Z	func_70431_c	contains
+	m	(Lnet/minecraft/item/ItemStack;)Z	func_70441_a	add
+	m	(Lnet/minecraft/nbt/ListNBT;)V	func_70443_b	load
+	m	(Lnet/minecraft/tags/Tag;)Z	func_199712_a	contains
+c	net/minecraft/entity/player/ServerPlayerEntity	net/minecraft/server/level/ServerPlayer
+	f	Lnet/minecraft/entity/Entity;	field_175401_bS	camera
+	f	Lnet/minecraft/network/play/ServerPlayNetHandler;	field_71135_a	connection
+	f	Lnet/minecraft/server/MinecraftServer;	field_71133_b	server
+	f	Lorg/apache/logging/log4j/Logger;	field_147102_bM	LOGGER
+	m	()Lnet/minecraft/network/IPacket;	func_213297_N	getAddEntityPacket
+	m	()V	func_184210_p	stopRiding
+	m	()V	func_70071_h_	tick
+	m	()V	func_71053_j	closeContainer
+	m	()V	func_71123_m	disconnect
+	m	()Z	func_175149_v	isSpectator
+	m	(DDD)V	func_70634_a	teleportTo
+	m	(Lnet/minecraft/nbt/CompoundNBT;)V	func_213281_b	addAdditionalSaveData
+	m	(Lnet/minecraft/nbt/CompoundNBT;)V	func_70037_a	readAdditionalSaveData
+	m	(Lnet/minecraft/util/DamageSource;)Z	func_180431_b	isInvulnerableTo
+	m	(Lnet/minecraft/util/text/ITextComponent;Z)V	func_146105_b	displayClientMessage
+	m	(Lnet/minecraft/world/ServerWorld;DDDFF)V	func_200619_a	teleportTo
+c	net/minecraft/entity/projectile/ProjectileHelper	net/minecraft/world/entity/projectile/ProjectileUtil
+	m	(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/math/AxisAlignedBB;Ljava/util/function/Predicate;Lnet/minecraft/util/math/RayTraceContext$BlockMode;Z)Lnet/minecraft/util/math/RayTraceResult;	func_221267_a	getHitResult
+	m	(Lnet/minecraft/world/World;Lnet/minecraft/entity/Entity;Lnet/minecraft/util/math/Vec3d;Lnet/minecraft/util/math/Vec3d;Lnet/minecraft/util/math/AxisAlignedBB;Ljava/util/function/Predicate;)Lnet/minecraft/util/math/EntityRayTraceResult;	func_221271_a	getHitResult
+	m	(Lnet/minecraft/world/World;Lnet/minecraft/entity/Entity;Lnet/minecraft/util/math/Vec3d;Lnet/minecraft/util/math/Vec3d;Lnet/minecraft/util/math/AxisAlignedBB;Ljava/util/function/Predicate;D)Lnet/minecraft/util/math/EntityRayTraceResult;	func_221269_a	getHitResult
+c	net/minecraft/inventory/container/Container	net/minecraft/world/inventory/AbstractContainerMenu
+	m	()Lnet/minecraft/inventory/container/ContainerType;	func_216957_a	getType
+	m	()V	func_75142_b	broadcastChanges
+	m	(Lnet/minecraft/entity/player/PlayerEntity;)V	func_75134_a	removed
+c	net/minecraft/inventory/container/PlayerContainer	net/minecraft/world/inventory/InventoryMenu
+	f	Lnet/minecraft/entity/player/PlayerEntity;	field_82862_h	owner
+	f	Z	field_75180_g	active
+	m	()V	func_201768_e	clearCraftingContent
+	m	(Lnet/minecraft/entity/player/PlayerEntity;)V	func_75134_a	removed
+c	net/minecraft/item/Item	net/minecraft/world/item/Item
+	f	Ljava/util/Map;	field_185051_m	properties
+	m	(Lnet/minecraft/item/Item;)I	func_150891_b	getId
+	m	(Lnet/minecraft/item/ItemStack;)Lnet/minecraft/util/text/ITextComponent;	func_200295_i	getName
+	m	(Lnet/minecraft/item/ItemStack;Lnet/minecraft/world/World;Ljava/util/List;Lnet/minecraft/client/util/ITooltipFlag;)V	func_77624_a	appendHoverText
+	m	(Lnet/minecraft/item/ItemStack;Lnet/minecraft/world/World;Lnet/minecraft/entity/LivingEntity;)F	func_210305_c	lambda$static$2
+	m	(Lnet/minecraft/item/ItemStack;Lnet/minecraft/world/World;Lnet/minecraft/entity/LivingEntity;)F	func_210306_e	lambda$static$0
+	m	(Lnet/minecraft/item/ItemStack;Lnet/minecraft/world/World;Lnet/minecraft/entity/LivingEntity;)F	func_210307_d	lambda$static$1
+	m	(Lnet/minecraft/item/ItemStack;Lnet/minecraft/world/World;Lnet/minecraft/entity/LivingEntity;)F	func_210308_b	lambda$static$3
+	m	(Lnet/minecraft/world/World;Lnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/util/Hand;)Lnet/minecraft/util/ActionResult;	func_77659_a	use
+c	net/minecraft/item/Item$Properties	net/minecraft/world/item/Item$Properties
+	m	(I)Lnet/minecraft/item/Item$Properties;	func_200917_a	stacksTo
+	m	(Lnet/minecraft/item/Item$Properties;)I	func_208100_e	access$400
+	m	(Lnet/minecraft/item/Item$Properties;)Lnet/minecraft/item/Food;	func_221539_f	access$500
+	m	(Lnet/minecraft/item/Item$Properties;)Lnet/minecraft/item/Item;	func_208101_c	access$200
+	m	(Lnet/minecraft/item/Item$Properties;)Lnet/minecraft/item/Rarity;	func_208099_b	access$100
+	m	(Lnet/minecraft/item/ItemGroup;)Lnet/minecraft/item/Item$Properties;	func_200916_a	tab
+c	net/minecraft/item/ItemGroup	net/minecraft/world/item/CreativeModeTab
+	f	I	field_78033_n	id
+	f	Lnet/minecraft/item/ItemGroup;	field_78040_i	TAB_TOOLS
+	m	()I	func_78021_a	getId
+	m	()Ljava/lang/String;	func_78024_c	getName
+c	net/minecraft/item/ItemStack	net/minecraft/world/item/ItemStack
+	f	I	field_77994_a	count
+	f	Lnet/minecraft/entity/item/ItemFrameEntity;	field_82843_f	frame
+	f	Lnet/minecraft/item/Item;	field_151002_e	item
+	f	Lnet/minecraft/item/ItemStack;	field_190927_a	EMPTY
+	f	Lnet/minecraft/nbt/CompoundNBT;	field_77990_d	tag
+	f	Lorg/apache/logging/log4j/Logger;	field_199558_c	LOGGER
+	m	()Lnet/minecraft/item/Item;	func_77973_b	getItem
+	m	()Z	func_190926_b	isEmpty
+	m	(I)Lnet/minecraft/item/ItemStack;	func_77979_a	split
+	m	(Lnet/minecraft/nbt/CompoundNBT;)Lnet/minecraft/item/ItemStack;	func_199557_a	of
+	m	(Lnet/minecraft/world/World;Lnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/util/Hand;)Lnet/minecraft/util/ActionResult;	func_77957_a	use
+c	net/minecraft/nbt/CompoundNBT	net/minecraft/nbt/CompoundTag
+	f	Lorg/apache/logging/log4j/Logger;	field_191551_b	LOGGER
+	m	()B	func_74732_a	getId
+	m	()I	func_186856_d	size
+	m	(Ljava/io/DataInput;ILnet/minecraft/nbt/NBTSizeTracker;)V	func_152446_a	load
+	m	(Ljava/io/DataOutput;)V	func_74734_a	write
+	m	(Ljava/lang/String;)F	func_74760_g	getFloat
+	m	(Ljava/lang/String;)I	func_74762_e	getInt
+	m	(Ljava/lang/String;)J	func_74763_f	getLong
+	m	(Ljava/lang/String;)Ljava/util/UUID;	func_186857_a	getUUID
+	m	(Ljava/lang/String;)Lnet/minecraft/nbt/INBT;	func_74781_a	get
+	m	(Ljava/lang/String;)V	func_82580_o	remove
+	m	(Ljava/lang/String;)Z	func_74764_b	contains
+	m	(Ljava/lang/String;I)Z	func_150297_b	contains
+	m	(Ljava/lang/String;J)V	func_74772_a	putLong
+	m	(Ljava/lang/String;Lnet/minecraft/nbt/INBT;)Lnet/minecraft/nbt/INBT;	func_218657_a	put
+c	net/minecraft/network/IPacket	net/minecraft/network/protocol/Packet
+	m	(Lnet/minecraft/network/PacketBuffer;)V	func_148837_a	read
+	m	(Lnet/minecraft/network/PacketBuffer;)V	func_148840_b	write
+c	net/minecraft/network/datasync/DataParameter	net/minecraft/network/syncher/EntityDataAccessor
+	f	I	field_187157_a	id
+	m	()I	func_187155_a	getId
+c	net/minecraft/network/datasync/DataSerializers	net/minecraft/network/syncher/EntityDataSerializers
+	f	Lnet/minecraft/network/datasync/IDataSerializer;	field_187192_b	INT
+	f	Lnet/minecraft/network/datasync/IDataSerializer;	field_187193_c	FLOAT
+	f	Lnet/minecraft/network/datasync/IDataSerializer;	field_192734_n	COMPOUND_TAG
+c	net/minecraft/network/datasync/EntityDataManager	net/minecraft/network/syncher/SynchedEntityData
+	f	Ljava/util/concurrent/locks/ReadWriteLock;	field_187235_d	lock
+	f	Lnet/minecraft/entity/Entity;	field_187233_b	entity
+	f	Lorg/apache/logging/log4j/Logger;	field_190303_a	LOGGER
+	f	Z	field_187236_e	isEmpty
+	m	()Z	func_187228_d	isEmpty
+	m	(Ljava/lang/Class;Lnet/minecraft/network/datasync/IDataSerializer;)Lnet/minecraft/network/datasync/DataParameter;	func_187226_a	defineId
+	m	(Lnet/minecraft/network/datasync/DataParameter;)Ljava/lang/Object;	func_187225_a	get
+	m	(Lnet/minecraft/network/datasync/DataParameter;)Lnet/minecraft/network/datasync/EntityDataManager$DataEntry;	func_187219_c	getItem
+	m	(Lnet/minecraft/network/datasync/DataParameter;Ljava/lang/Object;)V	func_187214_a	define
+	m	(Lnet/minecraft/network/datasync/DataParameter;Ljava/lang/Object;)V	func_187227_b	set
+c	net/minecraft/network/datasync/IDataSerializer	net/minecraft/network/syncher/EntityDataSerializer
+	m	(Lnet/minecraft/network/PacketBuffer;)Ljava/lang/Object;	func_187159_a	read
+	m	(Lnet/minecraft/network/PacketBuffer;Ljava/lang/Object;)V	func_187160_a	write
+c	net/minecraft/network/play/ServerPlayNetHandler	net/minecraft/server/network/ServerGamePacketListenerImpl
+	f	I	field_147368_e	tickCount
+	f	Lnet/minecraft/entity/player/ServerPlayerEntity;	field_147369_b	player
+	f	Lnet/minecraft/network/NetworkManager;	field_147371_a	connection
+	f	Lnet/minecraft/server/MinecraftServer;	field_147367_d	server
+	f	Lorg/apache/logging/log4j/Logger;	field_147370_c	LOGGER
+	m	()V	func_73660_a	tick
+	m	(Lnet/minecraft/util/text/ITextComponent;)V	func_194028_b	disconnect
+c	net/minecraft/network/play/server/SCustomPayloadPlayPacket	net/minecraft/network/protocol/game/ClientboundCustomPayloadPacket
+	f	Lnet/minecraft/network/PacketBuffer;	field_149171_b	data
+	m	(Lnet/minecraft/network/PacketBuffer;)V	func_148837_a	read
+	m	(Lnet/minecraft/network/PacketBuffer;)V	func_148840_b	write
+c	net/minecraft/util/ActionResult	net/minecraft/world/InteractionResultHolder
+	f	Ljava/lang/Object;	field_188400_b	object
+	f	Lnet/minecraft/util/ActionResultType;	field_188399_a	result
+c	net/minecraft/util/ActionResultType	net/minecraft/world/InteractionResult
+c	net/minecraft/util/CooldownTracker	net/minecraft/world/item/ItemCooldowns
+	f	I	field_185148_b	tickCount
+	m	()V	func_185144_a	tick
+	m	(Lnet/minecraft/item/Item;I)V	func_185145_a	addCooldown
+c	net/minecraft/util/DamageSource	net/minecraft/world/damagesource/DamageSource
+	m	()Lnet/minecraft/entity/Entity;	func_76346_g	getEntity
+	m	()Z	func_76347_k	isFire
+c	net/minecraft/util/Direction	net/minecraft/core/Direction
+	f	Ljava/lang/String;	field_176757_j	name
+	m	()Ljava/lang/String;	func_176742_j	getName
+	m	(I)[Lnet/minecraft/util/Direction;	func_199788_d	lambda$static$2
+	m	(Lnet/minecraft/util/Direction$AxisDirection;Lnet/minecraft/util/Direction$Axis;)Lnet/minecraft/util/Direction;	func_181076_a	get
+	m	(Lnet/minecraft/util/Direction;)I	func_199790_c	lambda$static$1
+	m	(Lnet/minecraft/util/Direction;)Lnet/minecraft/util/Direction;	func_199787_d	lambda$static$0
+	m	(Lnet/minecraft/util/Direction;)Z	func_199786_b	lambda$static$3
+c	net/minecraft/util/Hand	net/minecraft/world/InteractionHand
+c	net/minecraft/util/ResourceLocation	net/minecraft/resources/ResourceLocation
+	f	Ljava/lang/String;	field_110625_b	path
+	m	()Ljava/lang/String;	func_110623_a	getPath
+	m	()Ljava/lang/String;	func_110624_b	getNamespace
+	m	(Lcom/mojang/brigadier/StringReader;)Lnet/minecraft/util/ResourceLocation;	func_195826_a	read
+	m	(Ljava/lang/String;)Lnet/minecraft/util/ResourceLocation;	func_208304_a	tryParse
+	m	(Ljava/lang/String;C)Lnet/minecraft/util/ResourceLocation;	func_195828_a	of
+c	net/minecraft/util/SoundCategory	net/minecraft/sounds/SoundSource
+	f	Ljava/lang/String;	field_187962_l	name
+	m	()Ljava/lang/String;	func_187948_a	getName
+c	net/minecraft/util/SoundEvent	net/minecraft/sounds/SoundEvent
+	m	()Lnet/minecraft/util/ResourceLocation;	func_187503_a	getLocation
+c	net/minecraft/util/SoundEvents	net/minecraft/sounds/SoundEvents
+	f	Lnet/minecraft/util/SoundEvent;	field_187539_bB	GENERIC_EXPLODE
+	f	Lnet/minecraft/util/SoundEvent;	field_187561_bM	GLASS_BREAK
+	m	(Ljava/lang/String;)Lnet/minecraft/util/SoundEvent;	func_219592_a	register
+c	net/minecraft/util/Util	net/minecraft/Util
+	f	Lorg/apache/logging/log4j/Logger;	field_195650_a	LOGGER
+	m	()Ljava/util/concurrent/Executor;	func_215072_e	backgroundExecutor
+	m	(Ljava/lang/Runnable;Ljava/util/function/Supplier;)Ljava/lang/Runnable;	func_215075_a	name
+c	net/minecraft/util/math/AxisAlignedBB	net/minecraft/world/phys/AABB
+	f	D	field_72337_e	maxY
+	m	(D)Lnet/minecraft/util/math/AxisAlignedBB;	func_186662_g	inflate
+	m	(DDD)Lnet/minecraft/util/math/AxisAlignedBB;	func_72314_b	inflate
+	m	(DDD)Lnet/minecraft/util/math/AxisAlignedBB;	func_72317_d	move
+	m	(DDD)Lnet/minecraft/util/math/AxisAlignedBB;	func_72321_a	expandTowards
+	m	(DDD)Z	func_197744_e	contains
+	m	(Ljava/lang/Iterable;Lnet/minecraft/util/math/Vec3d;Lnet/minecraft/util/math/Vec3d;Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/util/math/BlockRayTraceResult;	func_197743_a	clip
+	m	(Lnet/minecraft/util/Direction$Axis;)D	func_197742_b	max
+	m	(Lnet/minecraft/util/Direction$Axis;)D	func_197745_a	min
+	m	(Lnet/minecraft/util/math/AxisAlignedBB;)Lnet/minecraft/util/math/AxisAlignedBB;	func_191500_a	intersect
+	m	(Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/util/math/AxisAlignedBB;	func_186670_a	move
+	m	(Lnet/minecraft/util/math/MutableBoundingBox;)Lnet/minecraft/util/math/AxisAlignedBB;	func_216363_a	of
+	m	(Lnet/minecraft/util/math/Vec3d;)Lnet/minecraft/util/math/AxisAlignedBB;	func_191194_a	move
+	m	(Lnet/minecraft/util/math/Vec3d;)Lnet/minecraft/util/math/AxisAlignedBB;	func_216361_a	expandTowards
+	m	(Lnet/minecraft/util/math/Vec3d;)Z	func_72318_a	contains
+	m	(Lnet/minecraft/util/math/Vec3d;Lnet/minecraft/util/math/Vec3d;)Ljava/util/Optional;	func_216365_b	clip
+c	net/minecraft/util/math/BlockPos	net/minecraft/core/BlockPos
+	f	Lnet/minecraft/util/math/BlockPos;	field_177992_a	ZERO
+	f	Lorg/apache/logging/log4j/Logger;	field_185335_c	LOGGER
+	m	(DDD)Lnet/minecraft/util/math/BlockPos;	func_177963_a	offset
+	m	(III)Lnet/minecraft/util/math/BlockPos;	func_177982_a	offset
+	m	(J)Lnet/minecraft/util/math/BlockPos;	func_218283_e	of
+	m	(JIII)J	func_218291_a	offset
+	m	(JLnet/minecraft/util/Direction;)J	func_218289_a	offset
+	m	(Lnet/minecraft/util/Direction;)Lnet/minecraft/util/math/BlockPos;	func_177972_a	relative
+	m	(Lnet/minecraft/util/Direction;I)Lnet/minecraft/util/math/BlockPos;	func_177967_a	relative
+	m	(Lnet/minecraft/util/Rotation;)Lnet/minecraft/util/math/BlockPos;	func_190942_a	rotate
+	m	(Lnet/minecraft/util/math/Vec3i;)Lnet/minecraft/util/math/BlockPos;	func_177971_a	offset
+	m	(Lnet/minecraft/util/math/Vec3i;)Lnet/minecraft/util/math/BlockPos;	func_177973_b	subtract
+c	net/minecraft/util/math/BlockRayTraceResult	net/minecraft/world/phys/BlockHitResult
+	f	Lnet/minecraft/util/Direction;	field_216355_b	direction
+	f	Z	field_216358_e	inside
+	m	()Lnet/minecraft/util/math/RayTraceResult$Type;	func_216346_c	getType
+c	net/minecraft/util/math/ChunkPos	net/minecraft/world/level/ChunkPos
+	f	I	field_77275_b	z
+	f	I	field_77276_a	x
+c	net/minecraft/util/math/EntityRayTraceResult	net/minecraft/world/phys/EntityHitResult
+	f	Lnet/minecraft/entity/Entity;	field_216349_b	entity
+	m	()Lnet/minecraft/entity/Entity;	func_216348_a	getEntity
+	m	()Lnet/minecraft/util/math/RayTraceResult$Type;	func_216346_c	getType
+c	net/minecraft/util/math/MathHelper	net/minecraft/util/Mth
+	m	(D)I	func_76128_c	floor
+	m	(DDD)D	func_151237_a	clamp
+	m	(DDD)D	func_219803_d	lerp
+	m	(F)F	func_76126_a	sin
+	m	(F)F	func_76134_b	cos
+	m	(F)F	func_76135_e	abs
+	m	(F)I	func_76141_d	floor
+	m	(FFF)F	func_219799_g	lerp
+	m	(FFF)F	func_76131_a	clamp
+	m	(FFF)I	func_180183_b	color
+	m	(I)I	func_76130_a	abs
+	m	(III)I	func_180181_b	color
+	m	(III)I	func_76125_a	clamp
+	m	(IILjava/util/function/IntPredicate;)I	func_199093_a	binarySearch
+	m	(Ljava/lang/String;I)I	func_82715_a	getInt
+	m	(Ljava/lang/String;II)I	func_82714_a	getInt
+	m	([F)V	func_203445_a	lambda$static$0
+c	net/minecraft/util/math/RayTraceContext	net/minecraft/world/level/ClipContext
+	f	Lnet/minecraft/util/math/Vec3d;	field_222254_a	from
+	f	Lnet/minecraft/util/math/Vec3d;	field_222255_b	to
+c	net/minecraft/util/math/RayTraceContext$BlockMode	net/minecraft/world/level/ClipContext$Block
+c	net/minecraft/util/math/RayTraceContext$FluidMode	net/minecraft/world/level/ClipContext$Fluid
+	m	(Lnet/minecraft/fluid/IFluidState;)Z	func_222246_b	lambda$static$1
+	m	(Lnet/minecraft/fluid/IFluidState;)Z	func_222247_c	lambda$static$0
+c	net/minecraft/util/math/RayTraceResult	net/minecraft/world/phys/HitResult
+	m	()Lnet/minecraft/util/math/RayTraceResult$Type;	func_216346_c	getType
+	m	()Lnet/minecraft/util/math/Vec3d;	func_216347_e	getLocation
+c	net/minecraft/util/math/RayTraceResult$Type	net/minecraft/world/phys/HitResult$Type
+c	net/minecraft/util/math/Vec3d	net/minecraft/world/phys/Vec3
+	f	D	field_72448_b	y
+	f	D	field_72449_c	z
+	f	D	field_72450_a	x
+	f	Lnet/minecraft/util/math/Vec3d;	field_186680_a	ZERO
+	m	()D	func_72433_c	length
+	m	()D	func_82615_a	x
+	m	()D	func_82616_c	z
+	m	()D	func_82617_b	y
+	m	(D)Lnet/minecraft/util/math/Vec3d;	func_186678_a	scale
+	m	(DDD)D	func_186679_c	distanceToSqr
+	m	(DDD)Lnet/minecraft/util/math/Vec3d;	func_178786_a	subtract
+	m	(DDD)Lnet/minecraft/util/math/Vec3d;	func_72441_c	add
+	m	(F)Lnet/minecraft/util/math/Vec3d;	func_178785_b	yRot
+	m	(F)Lnet/minecraft/util/math/Vec3d;	func_178789_a	xRot
+	m	(Lnet/minecraft/util/Direction$Axis;)D	func_216370_a	get
+	m	(Lnet/minecraft/util/math/Vec3d;)D	func_72436_e	distanceToSqr
+	m	(Lnet/minecraft/util/math/Vec3d;)D	func_72438_d	distanceTo
+	m	(Lnet/minecraft/util/math/Vec3d;)Lnet/minecraft/util/math/Vec3d;	func_178787_e	add
+	m	(Lnet/minecraft/util/math/Vec3d;)Lnet/minecraft/util/math/Vec3d;	func_178788_d	subtract
+c	net/minecraft/util/text/ITextComponent	net/minecraft/network/chat/Component
+	m	()Ljava/util/stream/Stream;	func_212640_c	stream
+	m	(Ljava/lang/String;)Lnet/minecraft/util/text/ITextComponent;	func_150258_a	append
+	m	(Ljava/util/function/Consumer;)Lnet/minecraft/util/text/ITextComponent;	func_211710_a	withStyle
+	m	(Lnet/minecraft/util/text/ITextComponent;)Lnet/minecraft/util/text/ITextComponent;	func_150257_a	append
+	m	(Lnet/minecraft/util/text/TextFormatting;)Lnet/minecraft/util/text/ITextComponent;	func_211708_a	withStyle
+	m	([Lnet/minecraft/util/text/TextFormatting;)Lnet/minecraft/util/text/ITextComponent;	func_211709_a	withStyle
+c	net/minecraft/util/text/StringTextComponent	net/minecraft/network/chat/TextComponent
+	f	Ljava/lang/String;	field_150267_b	text
+c	net/minecraft/util/text/TextFormatting	net/minecraft/ChatFormatting
+	f	I	field_175747_C	id
+	f	Ljava/lang/Integer;	field_211167_D	color
+	f	Ljava/lang/String;	field_175748_y	name
+	f	Ljava/lang/String;	field_96304_B	toString
+	m	()I	func_175746_b	getId
+	m	()Ljava/lang/String;	func_96297_d	getName
+	m	(Lnet/minecraft/util/text/TextFormatting;)Ljava/lang/String;	func_199746_b	lambda$static$0
+	m	(Lnet/minecraft/util/text/TextFormatting;)Lnet/minecraft/util/text/TextFormatting;	func_199747_a	lambda$static$1
+c	net/minecraft/util/text/TranslationTextComponent	net/minecraft/network/chat/TranslatableComponent
+	f	Ljava/lang/String;	field_150276_d	key
+	m	()Ljava/util/stream/Stream;	func_212640_c	stream
+c	net/minecraft/world/IBlockReader	net/minecraft/world/level/BlockGetter
+	m	()I	func_217301_I	getMaxBuildHeight
+	m	(Lnet/minecraft/util/math/RayTraceContext;)Lnet/minecraft/util/math/BlockRayTraceResult;	func_217299_a	clip
+c	net/minecraft/world/IEntityReader	net/minecraft/world/level/EntityGetter
+	m	()Ljava/util/List;	func_217369_A	players
+	m	(Ljava/util/UUID;)Lnet/minecraft/entity/player/PlayerEntity;	func_217371_b	getPlayerByUUID
+	m	(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/math/AxisAlignedBB;)Ljava/util/List;	func_72839_b	getEntities
+	m	(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/math/AxisAlignedBB;Ljava/util/function/Predicate;)Ljava/util/List;	func_175674_a	getEntities
+c	net/minecraft/world/IWorld	net/minecraft/world/level/LevelAccessor
+	m	()Lnet/minecraft/world/chunk/AbstractChunkProvider;	func_72863_F	getChunkSource
+	m	(Lnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/SoundEvent;Lnet/minecraft/util/SoundCategory;FF)V	func_184133_a	playSound
+c	net/minecraft/world/IWorldReader	net/minecraft/world/level/LevelReader
+	m	()Lnet/minecraft/world/dimension/Dimension;	func_201675_m	getDimension
+	m	()Z	func_201670_d	isClientSide
+	m	(Lnet/minecraft/entity/Entity;)Z	func_217345_j	noCollision
+	m	(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/math/AxisAlignedBB;)Z	func_195586_b	noCollision
+	m	(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/math/AxisAlignedBB;Ljava/util/Set;)Z	func_211156_a	noCollision
+	m	(Lnet/minecraft/util/math/AxisAlignedBB;)Z	func_217351_c	noCollision
+	m	(Lnet/minecraft/util/math/BlockPos;)Z	func_175667_e	hasChunkAt
+c	net/minecraft/world/ServerWorld	net/minecraft/server/level/ServerLevel
+	f	Ljava/util/List;	field_217491_A	players
+	f	Lnet/minecraft/server/MinecraftServer;	field_73061_a	server
+	f	Lorg/apache/logging/log4j/Logger;	field_147491_a	LOGGER
+	f	Z	field_73058_d	noSave
+	m	()Ljava/util/List;	func_217369_A	players
+	m	()Lnet/minecraft/world/chunk/AbstractChunkProvider;	func_72863_F	getChunkSource
+	m	()Lnet/minecraft/world/chunk/ServerChunkProvider;	func_72863_F	getChunkSource
+	m	()Z	func_217402_u	noSave
+	m	(I)Lnet/minecraft/entity/Entity;	func_73045_a	getEntity
+	m	(Ljava/util/UUID;)Lnet/minecraft/entity/Entity;	func_217461_a	getEntity
+	m	(Ljava/util/function/BooleanSupplier;)V	func_72835_b	tick
+	m	(Lnet/minecraft/block/Block;)Z	func_205341_a	lambda$new$0
+	m	(Lnet/minecraft/entity/Entity;)V	func_217465_m	add
+	m	(Lnet/minecraft/entity/Entity;)Z	func_217376_c	addFreshEntity
+	m	(Lnet/minecraft/entity/EntityType;Ljava/util/function/Predicate;)Ljava/util/List;	func_217482_a	getEntities
+	m	(Lnet/minecraft/entity/player/PlayerEntity;DDDLnet/minecraft/util/SoundEvent;Lnet/minecraft/util/SoundCategory;FF)V	func_184148_a	playSound
+	m	(Lnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/entity/Entity;Lnet/minecraft/util/SoundEvent;Lnet/minecraft/util/SoundCategory;FF)V	func_217384_a	playSound
+	m	(Lnet/minecraft/fluid/Fluid;)Z	func_205774_a	lambda$new$1
+	m	(Lnet/minecraft/world/chunk/Chunk;)V	func_217466_a	unload
+c	net/minecraft/world/World	net/minecraft/world/level/Level
+	f	Lnet/minecraft/world/dimension/Dimension;	field_73011_w	dimension
+	f	Lorg/apache/logging/log4j/Logger;	field_195596_d	LOGGER
+	f	Z	field_72995_K	isClientSide
+	m	()J	func_82737_E	getGameTime
+	m	()Lnet/minecraft/world/chunk/AbstractChunkProvider;	func_72863_F	getChunkSource
+	m	()Lnet/minecraft/world/dimension/Dimension;	func_201675_m	getDimension
+	m	()V	func_72882_A	disconnect
+	m	()Z	func_201670_d	isClientSide
+	m	()Z	func_217402_u	noSave
+	m	(I)Lnet/minecraft/entity/Entity;	func_73045_a	getEntity
+	m	(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/math/AxisAlignedBB;Ljava/util/function/Predicate;)Ljava/util/List;	func_175674_a	getEntities
+	m	(Lnet/minecraft/entity/EntityType;Lnet/minecraft/util/math/AxisAlignedBB;Ljava/util/function/Predicate;)Ljava/util/List;	func_217394_a	getEntities
+	m	(Lnet/minecraft/entity/player/PlayerEntity;DDDLnet/minecraft/util/SoundEvent;Lnet/minecraft/util/SoundCategory;FF)V	func_184148_a	playSound
+	m	(Lnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/entity/Entity;Lnet/minecraft/util/SoundEvent;Lnet/minecraft/util/SoundCategory;FF)V	func_217384_a	playSound
+	m	(Lnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/SoundEvent;Lnet/minecraft/util/SoundCategory;FF)V	func_184133_a	playSound
+c	net/minecraft/world/chunk/ServerChunkProvider	net/minecraft/server/level/ServerChunkCache
+	f	Lnet/minecraft/world/ServerWorld;	field_73251_h	level
+	m	(Ljava/util/function/BooleanSupplier;)V	func_217207_a	tick
+	m	(Lnet/minecraft/entity/player/ServerPlayerEntity;)V	func_217221_a	move
+	m	(Lnet/minecraft/world/chunk/ServerChunkProvider;)Ljava/lang/Thread;	func_217212_a	access$100
+	m	(Lnet/minecraft/world/chunk/ServerChunkProvider;)Z	func_217236_b	access$200
+	m	(Lnet/minecraft/world/chunk/TicketType;Lnet/minecraft/util/math/ChunkPos;ILjava/lang/Object;)V	func_217222_b	removeRegionTicket
+	m	(Lnet/minecraft/world/chunk/TicketType;Lnet/minecraft/util/math/ChunkPos;ILjava/lang/Object;)V	func_217228_a	addRegionTicket
+c	net/minecraft/world/chunk/TicketType	net/minecraft/server/level/TicketType
+	f	Ljava/lang/String;	field_219495_h	name
+	f	Lnet/minecraft/world/chunk/TicketType;	field_219488_a	START
+	m	(Ljava/lang/String;Ljava/util/Comparator;)Lnet/minecraft/world/chunk/TicketType;	func_219484_a	create
+	m	(Ljava/lang/String;Ljava/util/Comparator;I)Lnet/minecraft/world/chunk/TicketType;	func_223183_a	create
+	m	(Lnet/minecraft/util/Unit;Lnet/minecraft/util/Unit;)I	func_219485_a	lambda$static$1
+	m	(Lnet/minecraft/util/Unit;Lnet/minecraft/util/Unit;)I	func_219486_b	lambda$static$0
+c	net/minecraft/world/dimension/Dimension	net/minecraft/world/level/dimension/Dimension
+	f	Lnet/minecraft/world/World;	field_76579_a	level
+	f	Lnet/minecraft/world/dimension/DimensionType;	field_222669_f	type
+	m	()Lnet/minecraft/world/dimension/DimensionType;	func_186058_p	getType
+	m	()V	func_186059_r	tick
+c	net/minecraft/world/dimension/DimensionType	net/minecraft/world/level/dimension/DimensionType
+	f	I	field_186074_d	id
+	m	()I	func_186068_a	getId
+	m	(Lcom/mojang/datafixers/Dynamic;)Lnet/minecraft/world/dimension/DimensionType;	func_218271_a	of
+	m	(Ljava/lang/String;Lnet/minecraft/world/dimension/DimensionType;)Lnet/minecraft/world/dimension/DimensionType;	func_212677_a	register
+	m	(Lnet/minecraft/world/World;)Lnet/minecraft/world/dimension/Dimension;	func_218270_a	create
+	m	(Lnet/minecraft/world/dimension/DimensionType;)Lnet/minecraft/util/ResourceLocation;	func_212678_a	getName

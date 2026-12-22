@@ -50,7 +50,8 @@ public class DamoclesEntity extends Entity {
 
     public void begin(Player player) {
         owner = player.getUUID();
-        moveTo(player.getEyePosition().subtract(0, 0.12, 0), player.getYRot(), player.getXRot());
+        Vec3 origin = player.getEyePosition().subtract(0, 0.12, 0);
+        moveTo(origin.x, origin.y, origin.z, player.getYRot(), player.getXRot());
         setDeltaMovement(player.getLookAngle().scale(FLIGHT_SPEED));
     }
 

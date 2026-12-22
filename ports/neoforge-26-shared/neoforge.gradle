@@ -1,0 +1,104 @@
+group = rootProject.mod_group_id
+version = rootProject.mod_version
+base.archivesName = "gocstrike-${project.name}"
+java.toolchain.languageVersion = JavaLanguageVersion.of(project.findProperty('portJavaVersion') ?: 25)
+def neoVersion = project.ext.neoVersion
+def minecraftVersion = project.name.substring('neoforge-'.length())
+
+neoForge {
+    version = neoVersion
+    runs {
+        client { client() }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+    mods {
+        gocstrike {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+def metadata = [
+        loader_version_range: rootProject.loader_version_range,
+        mod_id: rootProject.mod_id,
+        mod_name: rootProject.mod_name,
+        mod_license: rootProject.mod_license,
+        mod_version: rootProject.mod_version,
+        neo_version: neoVersion,
+        minecraft_version_range: "[${minecraftVersion}]",
+]
+sourceSets.main.resources.srcDir(rootProject.file('src/main/templates'))
+def platformResources = objects.sourceDirectorySet('neoPlatformResources', 'Shared NeoForge port resources')
+platformResources.srcDir(rootProject.file('ports/neoforge-26-shared/src/main/resources'))
+if (project.findProperty('initialBlaze3D')) {
+    platformResources.exclude('assets/gocstrike/shaders/core/bloom_*')
+}
+sourceSets.main.resources.source(platformResources)
+def platformJava = objects.sourceDirectorySet('neoPlatformJava', 'Shared NeoForge port sources')
+platformJava.srcDir(rootProject.file('ports/neoforge-26-shared/src/main/java'))
+platformJava.exclude(project.findProperty('neoSharedSourceOverrides') ?: [])
+sourceSets.main.java.source(platformJava)
+def usesLegacyBlaze3D = project.findProperty('legacyBlaze3D') ?: false
+def usesGlsl150 = minecraftVersion in ['1.21.6', '1.21.7', '1.21.8']
+// 26.2 的原版 screenquad 仍按名称传出 texCoord。26.3 引入 RenderPearl 后才显式指定位置。
+def usesNamedVaryings = usesLegacyBlaze3D || minecraftVersion == '26.2'
+if (usesLegacyBlaze3D) {
+    def blazeJava = objects.sourceDirectorySet('blazeJava', 'Legacy Blaze3D sources')
+    blazeJava.srcDir(rootProject.file('ports/neoforge-26-shared/src/blaze3d-26.1/java'))
+    if (project.findProperty('legacyPipelineOverrides')) {
+        blazeJava.exclude('**/BloomPipelineState.java')
+    }
+    if (project.findProperty('legacyLevelRenderEvent')) {
+        blazeJava.exclude('**/BloomLevelEvents.java')
+    }
+    if (project.findProperty('legacyTextureSampling')) {
+        blazeJava.exclude('**/BloomRenderApi.java')
+    }
+    if (project.findProperty('initialBlaze3D')) {
+        blazeJava.exclude('**/StrikeBloom.java', '**/BloomPipelineState.java')
+    } else {
+        sourceSets.main.resources.srcDir(rootProject.file('ports/neoforge-26-shared/src/blaze3d-26.1/resources'))
+    }
+    sourceSets.main.java.source(blazeJava)
+}
+tasks.named('processResources', ProcessResources) {
+    // 过滤器的参数变化不会自动使资源缓存失效，需把两项选择都登记为任务输入。
+    inputs.property('usesGlsl150', usesGlsl150)
+    inputs.property('usesNamedVaryings', usesNamedVaryings)
+    from(rootProject.file('src/main/resources')) {
+        exclude 'assets/gocstrike/shaders/core/bloom_*'
+    }
+    filteringCharset = 'UTF-8'
+    if (usesGlsl150) {
+        filesMatching('assets/gocstrike/shaders/core/bloom_*') {
+            filter { line -> line.replace('#version 330', '#version 150') }
+        }
+    }
+    if (usesNamedVaryings) {
+        filesMatching('assets/gocstrike/shaders/core/*.fsh') {
+            filter { line ->
+                line.replace('#extension GL_ARB_separate_shader_objects : require', '').replace('layout(location = 0) ', '')
+            }
+        }
+    }
+    inputs.properties(metadata)
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(metadata)
+    }
+}
+def sharedJava = objects.sourceDirectorySet('sharedJava', 'GOC Strike common sources')
+sharedJava.srcDir(rootProject.file('src/main/java'))
+sharedJava.include('**/DamoclesTimeline.java', '**/EmplacementAnimation.java', '**/StrikeMedia.java')
+sourceSets.main.java.source(sharedJava)
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('jar', Jar) {
+    from(rootProject.files('LICENSE', 'MODEL_LICENSE.txt', 'TEMPLATE_LICENSE.txt')) {
+        into('META-INF/licenses')
+    }
+}

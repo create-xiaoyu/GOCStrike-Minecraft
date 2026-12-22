@@ -1,0 +1,15 @@
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow' version '9.6.1'
+    id 'com.gtnewhorizons.retrofuturagradle' version '2.0.5'
+}
+
+apply from: '../forge-1.12-shared/common.gradle'
+
+minecraft {
+    mcVersion.set('1.12.2')
+}
+
+tasks.named('reobfJar') {
+    setInputJarFromTask(tasks.named('shadowJar', Jar))
+}

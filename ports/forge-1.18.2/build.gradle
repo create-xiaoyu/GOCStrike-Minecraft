@@ -1,0 +1,7 @@
+plugins {
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+ext.forgeVersion = '40.3.12'
+ext.dataPackFormat = 9
+apply from: rootProject.file('ports/forge-1.18-shared/forge.gradle')

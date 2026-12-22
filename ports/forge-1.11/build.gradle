@@ -1,0 +1,8 @@
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow' version '9.6.1'
+    id 'xyz.wagyourtail.unimined' version '1.4.1'
+}
+
+ext.forgeVersion = '13.19.1.2199'
+apply from: '../forge-1.11-shared/forge.gradle'

@@ -1,0 +1,3 @@
+apply from: '../forge-1.12-shared/forge.gradle'
+
+sourceSets.main.java.srcDir(file('../forge-1.11-shared/src/main/java'))

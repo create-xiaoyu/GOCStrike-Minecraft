@@ -1,0 +1,8 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+ext.neoVersion = '21.6.20-beta'
+ext.legacyTextureSampling = true
+ext.legacyLevelRenderEvent = true
+apply from: rootProject.file('ports/neoforge-1.21.9-11-shared/neoforge.gradle')

@@ -1,0 +1,110 @@
+def sharedRoot = file('../..')
+def minecraftVersion = project.name.substring('gocstrike-forge-'.length())
+def sources = new File(sharedRoot, 'ports/forge-1.12.2')
+def modProperties = new Properties()
+file('../../gradle.properties').withInputStream { modProperties.load(it) }
+version = modProperties.mod_version
+group = modProperties.mod_group_id
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+
+if (minecraftVersion.startsWith('1.8')) {
+    // 1.8 的实体仍用 DataWatcher，且直接以名称播放声音，只复用与这些 API 无关的客户端代码。
+    def rendering = objects.sourceDirectorySet('legacyRendering', 'Forge 1.8 to 1.12 rendering')
+    rendering.srcDir(new File(sources, 'src/main/java'))
+    rendering.include('**/DamoclesGeometry.java', '**/DamoclesMesh.java',
+            '**/EffectEntityRenderer.java', '**/LegacyBatch.java', '**/LegacyBloom.java',
+            '**/LegacySubtitles.java', '**/ScoreCodec.java', '**/StrikeGeometry.java')
+    if (minecraftVersion == '1.8') {
+        // 1.8 原版的 Render 不带泛型，由版本目录提供基于 Entity 的实现。
+        rendering.exclude('**/EffectEntityRenderer.java')
+    }
+    sourceSets.main.java.source(rendering)
+    sourceSets.main.java.srcDir(file('../forge-1.8-shared/src/main/java'))
+    def oldMath = objects.sourceDirectorySet('legacyMath', 'Pre-1.9 MathHelper')
+    oldMath.srcDir(file('../forge-1.7.10/src/main/java'))
+    oldMath.include('**/LegacyMath.java')
+    sourceSets.main.java.source(oldMath)
+} else if (project.hasProperty('forgeVersion')) {
+    def legacyJava = objects.sourceDirectorySet('earlyForge112', 'Forge 1.9 through early 1.12 shared sources')
+    legacyJava.srcDir(new File(sources, 'src/main/java'))
+    legacyJava.exclude('**/ForgeEntityRegistration.java', '**/ForgeSwordItemModel.java', '**/DamoclesItemRenderer.java')
+    def earlyForgeJava = objects.sourceDirectorySet('earlyForgeAdapters', 'Early Forge registries and model adapters')
+    earlyForgeJava.srcDir(file('../forge-1.12-shared/src/main/java'))
+    def before111 = minecraftVersion in ['1.9', '1.9.4', '1.10', '1.10.2']
+    if (before111) {
+        legacyJava.exclude('**/GOCStrike.java', '**/ClientProxy.java', '**/ForgeItemApi.java')
+        earlyForgeJava.exclude('**/ForgeEntityRegistration.java')
+    }
+    if (before111 || minecraftVersion in ['1.11', '1.11.2']) {
+        legacyJava.exclude('**/ForgeLegacyApi.java')
+        earlyForgeJava.exclude('**/ForgePerspectiveModel.java')
+    }
+    sourceSets.main.java.source(legacyJava)
+    sourceSets.main.java.source(earlyForgeJava)
+} else {
+    sourceSets.main.java.setSrcDirs([new File(sources, 'src/main/java')])
+}
+// 1.9 到 1.11.2 已引入整个 1.11 共享目录。其余构建只引入防火逻辑所需的类。
+if (minecraftVersion.startsWith('1.8') || minecraftVersion.startsWith('1.12')) {
+    def fireProtection = objects.sourceDirectorySet('fireProtection', 'Forge drop protection')
+    fireProtection.srcDir(file('../forge-1.11-shared/src/main/java'))
+    fireProtection.include('**/core/*.java')
+    if (minecraftVersion.startsWith('1.12')) {
+        fireProtection.include('**/ForgeItemDamage.java')
+    }
+    sourceSets.main.java.source(fireProtection)
+}
+sourceSets.main.resources.setSrcDirs([new File(sources, 'src/main/resources')])
+
+repositories {
+    mavenCentral()
+}
+
+def commonJava = objects.sourceDirectorySet('sharedTimeline', 'Shared Damocles timeline')
+commonJava.srcDir(new File(sharedRoot, 'src/main/java'))
+commonJava.include('**/DamoclesTimeline.java', '**/EmplacementAnimation.java')
+sourceSets.main.java.source(commonJava)
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+def metadata = [modVersion: version.toString(), minecraftVersion: minecraftVersion]
+tasks.named('processResources', ProcessResources) {
+    inputs.properties(metadata)
+    filteringCharset = 'UTF-8'
+    filesMatching(['mcmod.info', 'version.properties']) { expand(metadata) }
+    from(new File(sharedRoot, 'src/main/resources')) {
+        include 'gocstrike-logo.png', 'assets/gocstrike/animation/**', 'assets/gocstrike/sounds/**',
+                'assets/gocstrike/subtitles.json', 'assets/gocstrike/textures/goc_seal.png',
+                'assets/gocstrike/models/item/damocles_sword.obj', 'assets/gocstrike/models/item/damocles_sword.mtl'
+    }
+    from(new File(sharedRoot, 'src/main/resources/assets/gocstrike/textures/item')) {
+        include 'thaumaturgic_strike.png'
+        into 'assets/gocstrike/textures/items'
+    }
+    from(sharedRoot) {
+        include 'LICENSE', 'MODEL_LICENSE.txt'
+        into 'META-INF/licenses'
+    }
+}
+
+def embedded = configurations.create('embedded')
+configurations.implementation.extendsFrom(embedded)
+
+dependencies {
+    // 1.12.2 没有 JOML，内嵌并重定位以复用模型的四元数插值并隔离整合包依赖。
+    add(embedded.name, 'org.joml:joml:1.10.5')
+}
+
+tasks.named('shadowJar') {
+    manifest.attributes(
+            'FMLCorePlugin': 'com.xiaoyu.gocstrike.core.FireCorePlugin',
+            'FMLCorePluginContainsFMLMod': 'true'
+    )
+
+    configurations = [embedded]
+    archiveClassifier = 'bundled-dev'
+    relocate 'org.joml', 'com.xiaoyu.gocstrike.internal.joml'
+}

@@ -1,0 +1,9 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+ext.neoVersion = '21.5.101'
+ext.legacyTextureSampling = true
+ext.legacyLevelRenderEvent = true
+ext.initialBlaze3D = true
+apply from: rootProject.file('ports/neoforge-1.21.9-11-shared/neoforge.gradle')

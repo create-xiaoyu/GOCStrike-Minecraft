@@ -1,0 +1,22 @@
+ext.packFormat = project.findProperty('packFormat') ?: 8
+ext.dataPackFormat = project.findProperty('dataPackFormat') ?: 8
+ext.extraPlatformSources = ['ports/forge-1.18-shared/src/main/java'] + (project.findProperty('extraPlatformSources') ?: [])
+ext.sharedSourceOverrides = (project.findProperty('sharedSourceOverrides') ?: []) + [
+        'com/xiaoyu/gocstrike/ForgeComponents.java',
+        'com/xiaoyu/gocstrike/ForgeEntityRegistry.java',
+        'com/xiaoyu/gocstrike/client/ForgeBufferDrawing.java',
+        'com/xiaoyu/gocstrike/client/ForgeItemQuads.java',
+        'com/xiaoyu/gocstrike/client/ForgeTickableSound.java',
+]
+ext.platformSourceExcludes = ['com/xiaoyu/gocstrike/client/ForgeGuiEvents.java'] +
+        (project.findProperty('platformSourceExcludes') ?: [])
+apply from: rootProject.file('ports/forge-1.19-early-shared/forge.gradle')
+
+tasks.named('processResources', ProcessResources) {
+    inputs.property('legacyObjOptions', true)
+    filesMatching('assets/gocstrike/models/item/damocles_sword.json') {
+        filter { line -> line.replace('"automatic_culling"', '"detectCullableFaces"')
+                .replace('"shade_quads"', '"diffuseLighting"')
+                .replace('"emissive_ambient"', '"ambientToFullbright"') }
+    }
+}

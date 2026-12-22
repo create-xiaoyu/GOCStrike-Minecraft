@@ -1,0 +1,51 @@
+def minecraftVersion = projectDir.name.substring('forge-'.length())
+def modProperties = new Properties()
+file('../../gradle.properties').withInputStream { modProperties.load(it) }
+version = modProperties.mod_version
+group = modProperties.mod_group_id
+base.archivesName = project.name
+java.toolchain.languageVersion = JavaLanguageVersion.of(project.findProperty('portJavaVersion') ?: 17)
+
+repositories {
+    mavenCentral()
+}
+
+// 1.20.2 起 NeoForm 不再为 Forge 输出 SRG 映射，使用与旧版移植相同的 Unimined。
+// 1.20.6 的正式环境采用 Mojang 名称，Unimined 按版本选择发布命名空间。
+unimined.minecraft {
+    version minecraftVersion
+    mappings {
+        mojmap()
+        devNamespace('mojmap')
+    }
+    minecraftForge {
+        loader forgeVersion
+    }
+    runs {
+        // 新版 Forge 分开扫描类和资源目录时会把 mods.toml 当成缺少入口的独立模组。
+        // 用开发映射下的完整 JAR 启动，保证元数据和 @Mod 类位于同一个类路径条目中。
+        def devClasspath = {
+            def main = project.sourceSets.main
+            (main.runtimeClasspath - main.output) + project.files(project.tasks.named('jar'))
+        }
+        config('client') {
+            classpath = devClasspath()
+        }
+        config('server') {
+            classpath = devClasspath()
+            standardInput = System.in
+            args '--nogui'
+        }
+    }
+}
+
+// 48.1.0 和 49.0.2 只调用无参构造器；后续构建支持注入加载上下文。
+ext.platformSources = [project.entrypointSources, 'ports/forge-1.20-late-shared/src/main/java']
+ext.sharedSourceOverrides = (project.findProperty('sharedSourceOverrides') ?: []) +
+        ['com/xiaoyu/gocstrike/ForgePlatform.java']
+if (minecraftVersion in ['1.20.4', '1.20.6']) {
+    // Forge 49.2 回移了 50 的分阶段事件，直接订阅 Post，避免使用已废弃的 phase 字段。
+    ext.platformSources += 'ports/forge-1.20-late-shared/src/postTick/java'
+    ext.sharedSourceOverrides += 'com/xiaoyu/gocstrike/client/ForgeClientTick.java'
+}
+apply from: '../forge-1.20-shared/sources.gradle'

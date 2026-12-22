@@ -1,0 +1,13 @@
+apply from: '../forge-1.11-shared/forge.gradle'
+
+sourceSets.main.java.srcDir(file('../forge-1.10-shared/src/main/java'))
+
+tasks.named('processResources', ProcessResources) {
+    // 1.10 的语言管理器按地区大写查找文件，JAR 内的路径区分大小写。
+    filesMatching('assets/gocstrike/lang/*.lang') {
+        name = name.replace('_us.lang', '_US.lang').replace('_cn.lang', '_CN.lang')
+    }
+    filesMatching('pack.mcmeta') {
+        filter { line -> line.replace('"pack_format": 3', '"pack_format": 2') }
+    }
+}

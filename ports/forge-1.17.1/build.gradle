@@ -1,0 +1,16 @@
+plugins {
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+ext.forgeVersion = '37.1.1'
+ext.portJavaVersion = 16
+ext.portMixinVersion = '0.8.4'
+ext.sharedSourceOverrides = ['com/xiaoyu/gocstrike/client/ForgeSoundEvents.java']
+ext.packFormat = 7
+ext.dataPackFormat = 7
+ext.platformSourceExcludes = [
+        'com/xiaoyu/gocstrike/client/ForgeLastLevelEvents.java',
+        'com/xiaoyu/gocstrike/ForgePlatform.java',
+        'com/xiaoyu/gocstrike/ForgeWorld.java',
+]
+apply from: rootProject.file('ports/forge-1.18-early-shared/forge.gradle')
