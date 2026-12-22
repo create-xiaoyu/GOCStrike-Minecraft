@@ -147,6 +147,16 @@ Forge 1.7.10 和 1.12.2 使用 RetroFuturaGradle 独立构建。表中 1.8 至 1
 
 Forge 1.16.3 和 1.16.4 自带的 ModLauncher 在 Java 8u321 及以上可能因 `ManifestEntryVerifier` 在模组加载前退出。Gradle 开发运行使用 ModLauncher 8.1.3 修复该问题。安装发布 JAR 时，游戏实例仍需使用与 Forge 启动器兼容的 Java 8 运行时。 [ModLauncher 上游问题](https://github.com/McModLauncher/modlauncher/issues/91)
 
+### 生成旧版 Forge 开发源码
+
+表中使用 Unimined 的 27 个独立项目支持 `genSources`。例如，使用本地 JDK 25 运行 Gradle，为 Forge 1.16.5 生成源码并构建模组时，还需要 JDK 17 运行反编译器、JDK 8 编译模组。
+
+```powershell
+./gradlew.bat -p ports/forge-1.16.5 genSources build
+```
+
+把路径中的版本号换成所需的 Unimined 目标即可。Forge 1.20.6 使用 JDK 21 反编译和编译。任务直接读取该版本映射后的开发 JAR，验证源码及调试行号后，在开发 JAR 旁生成 `-sources.jar` 和 `-linemapped.jar`。完成后重新同步 Gradle 项目，IDE 即可读取源码和调试行号。常规 `build` 不会触发反编译。
+
 ## 动画来源与再生成
 
 模型与动画来源于 SCPSL 游戏的[星河梦影](https://qm.qq.com/q/WYYBK75FWc)服务器。

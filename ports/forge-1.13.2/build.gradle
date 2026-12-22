@@ -26,6 +26,8 @@ unimined.minecraft {
     }
 }
 
+apply from: '../../gradle/unimined-sources.gradle'
+
 def timeline = objects.sourceDirectorySet('sharedTimeline', 'Shared animation and timeline')
 timeline.srcDir(new File(root, 'src/main/java'))
 timeline.include('**/DamoclesTimeline.java', '**/EmplacementAnimation.java')

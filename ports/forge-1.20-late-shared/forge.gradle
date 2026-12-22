@@ -39,6 +39,8 @@ unimined.minecraft {
     }
 }
 
+apply from: '../../gradle/unimined-sources.gradle'
+
 // 48.1.0 和 49.0.2 只调用无参构造器；后续构建支持注入加载上下文。
 ext.platformSources = [project.entrypointSources, 'ports/forge-1.20-late-shared/src/main/java']
 ext.sharedSourceOverrides = (project.findProperty('sharedSourceOverrides') ?: []) +

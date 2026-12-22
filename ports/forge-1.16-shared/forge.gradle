@@ -66,6 +66,8 @@ unimined.minecraft {
     }
 }
 
+apply from: '../../gradle/unimined-sources.gradle'
+
 def commonJava = objects.sourceDirectorySet('sharedTimeline', 'Shared animation and timeline')
 commonJava.srcDir(new File(sharedRoot, 'src/main/java'))
 commonJava.include('**/DamoclesTimeline.java', '**/EmplacementAnimation.java')

@@ -47,3 +47,16 @@ jobs:
         env:
           PORTS: ${{ matrix.targets }}
         run: python3 tools/ports.py $PORTS
+
+      - name: Check mapped Forge sources
+        env:
+          PORTS: ${{ matrix.targets }}
+        run: |
+          for port in $PORTS; do
+            case "$port" in
+              forge-1.8|forge-1.13.2|forge-1.15.2|forge-1.16.1|forge-1.16.5|forge-1.20.6)
+                ./gradlew -p "ports/$port" genSources --max-workers=2 \
+                  "-Porg.gradle.java.installations.paths=$JAVA_HOME_8_X64,$JAVA_HOME_17_X64,$JAVA_HOME_21_X64"
+                ;;
+            esac
+          done

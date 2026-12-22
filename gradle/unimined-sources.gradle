@@ -1,0 +1,92 @@
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardCopyOption
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+
+// 1.8 的匿名回调可能排在枚举映射表之前，Vineflower 会在解析 switch 时找不到分支。
+// 保持各组内的原顺序，只重排临时副本，原始开发 JAR 仍供编译和启动使用。
+static Path orderForDecompilation(Path input, Path work) {
+    Path ordered = work.resolve(input.fileName)
+    new ZipFile(input.toFile()).withCloseable { archive ->
+        new ZipOutputStream(Files.newOutputStream(ordered)).withCloseable { output ->
+            def entries = archive.entries().toList().sort { it.name =~ /\$[0-9]/ ? 1 : 0 }
+            entries.each { entry ->
+                output.putNextEntry(new ZipEntry(entry.name))
+                archive.getInputStream(entry).withCloseable { it.transferTo(output) }
+                output.closeEntry()
+            }
+        }
+    }
+    return ordered
+}
+
+// Vineflower 遇到单个方法反编译失败时也可能正常退出。验证两个归档后再更新 IDE 缓存。
+static void verifySources(Path input, Path sources, Path mapped) {
+    try (def original = new ZipFile(input.toFile())
+         def code = new ZipFile(sources.toFile())
+         def debug = new ZipFile(mapped.toFile())) {
+        original.entries().each { entry ->
+            String name = entry.name
+            if (!name.endsWith('.class') || name.startsWith('META-INF/')) return
+            if (debug.getEntry(name) == null) {
+                throw new GradleException("Missing class in line-mapped JAR: $name")
+            }
+            if (!name.contains('$') && code.getEntry(name.replaceFirst(/\.class$/, '.java')) == null) {
+                throw new GradleException("Missing decompiled source for $name")
+            }
+        }
+        // 行号参数失效时插件仍会复制原始字节码，分别检查客户端和服务端入口。
+        ['net/minecraft/client/Minecraft.class', 'net/minecraft/server/MinecraftServer.class'].each { name ->
+            if (original.getEntry(name).crc == debug.getEntry(name).crc) {
+                throw new GradleException("No line mappings generated for $name")
+            }
+        }
+        code.entries().each { entry ->
+            if (!entry.name.endsWith('.java')) return
+            String text = code.getInputStream(entry).withCloseable { it.getText('UTF-8') }
+            if (text =~ /(?i)[$]VF: (?:couldn't be decompiled|unable to simplify switch on enum|error|exception)/) {
+                throw new GradleException("Incomplete decompilation in $entry.name")
+            }
+        }
+    }
+}
+
+// 保留 Unimined 的任务名和 IDE 约定。FG3 默认先生成 SRG 源码，再转换方法描述符，
+// 在 1.16.5 的 EntityType 等类上会失败。直接反编译当前项目实际使用的开发映射。
+def mc = unimined.minecrafts[sourceSets.main]
+def toolchainVersion = java.toolchain.languageVersion
+tasks.named('genSources') { task ->
+    task.setActions([{ Task current ->
+        Path input = mc.getMinecraft(mc.mappings.devNamespace)
+        String stem = input.fileName.toString().replaceFirst(/\.jar$/, '')
+        Path work = Files.createTempDirectory(current.temporaryDir.toPath(), 'decompile-')
+        Path sources = work.resolve(stem + '-sources.jar')
+        Path mapped = work.resolve(stem + '-linemapped.jar')
+        Path cachedDebug = input.resolveSibling(mapped.fileName)
+        try {
+            // 插件会把传入的所有文件合并成一个 -e 参数，但 Vineflower 每次只接受一个路径。
+            // 传入一个包含依赖 JAR 的目录，避免漏掉类库或让 Windows 命令行超长。
+            Path libraries = Files.createDirectory(work.resolve('libraries'))
+            mc.sourceSet.compileClasspath.files.eachWithIndex { file, index ->
+                if (file.isFile() && file.toPath() != input && file.toPath() != cachedDebug) {
+                    Files.copy(file.toPath(), libraries.resolve("$index-$file.name"))
+                }
+            }
+            def generator = mc.sourceProvider.sourceGenerator
+            generator.javaVersion = JavaVersion.toVersion(Math.max(17, toolchainVersion.get().asInt()))
+            // 1.15.2 的大方法需要足够的堆空间；限制工作线程，避免多核机器同时反编译太多类。
+            generator.jvmArgs = ['-Xmx4G', '-Xms128M', '-Xss4M', '-XX:ActiveProcessorCount=4']
+            generator.args = ['-jrt=1', '-thr=4']
+            Path game = mc.version == '1.8' ? orderForDecompilation(input, work) : input
+            generator.generate(files(libraries), game, sources, mapped)
+            verifySources(input, sources, mapped)
+            Files.move(sources, input.resolveSibling(sources.fileName), StandardCopyOption.REPLACE_EXISTING)
+            Files.move(mapped, cachedDebug, StandardCopyOption.REPLACE_EXISTING)
+            current.logger.lifecycle("Generated sources and line mappings for $stem")
+        } finally {
+            delete(work.toFile())
+        }
+    } as Action])
+}

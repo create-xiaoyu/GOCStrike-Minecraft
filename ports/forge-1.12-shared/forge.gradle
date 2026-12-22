@@ -18,6 +18,8 @@ unimined.minecraft {
     }
 }
 
+apply from: '../../gradle/unimined-sources.gradle'
+
 tasks.named('remapJar') {
     inputFile.set(tasks.named('shadowJar', Jar).flatMap { it.archiveFile })
 }
