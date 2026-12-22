@@ -10,15 +10,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: ports
-        run: echo "groups=$(python3 tools/ports.py --matrix)" >> "$GITHUB_OUTPUT"
+        run: |
+          groups=$(python3 tools/ports.py --matrix)
+          echo "groups=$groups" >> "$GITHUB_OUTPUT"
 
   build:
+    name: build-${{ matrix.loader }}(${{ matrix.series }})
     needs: targets
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        targets: ${{ fromJSON(needs.targets.outputs.groups) }}
+        include: ${{ fromJSON(needs.targets.outputs.groups) }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -39,24 +42,48 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          add-job-summary: never
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
-      - name: Build and verify release JARs
-        env:
-          PORTS: ${{ matrix.targets }}
-        run: python3 tools/ports.py $PORTS
-
-      - name: Check mapped Forge sources
+      - name: Build and verify each Minecraft version
+        shell: bash
         env:
           PORTS: ${{ matrix.targets }}
         run: |
-          for port in $PORTS; do
+          echo '| Minecraft | Build & verify JAR | genSources |' >> "$GITHUB_STEP_SUMMARY"
+          echo '| :--- | :---: | :---: |' >> "$GITHUB_STEP_SUMMARY"
+
+          # 逐版构建以限制内存占用。即使一版失败，也继续检查同组的其他版本。
+          failed=0
+          read -ra ports <<< "$PORTS"
+          for port in "${ports[@]}"; do
+            version=${port#*-}
+            echo "::group::Minecraft $version"
+            if python3 tools/ports.py "$port"; then
+              jar='✅'
+            else
+              jar='❌'
+              failed=1
+              echo "::error::$port JAR build or verification failed"
+            fi
+
+            sources='—'
             case "$port" in
               forge-1.8|forge-1.13.2|forge-1.15.2|forge-1.16.1|forge-1.16.5|forge-1.20.6)
-                ./gradlew -p "ports/$port" genSources --max-workers=2 \
-                  "-Porg.gradle.java.installations.paths=$JAVA_HOME_8_X64,$JAVA_HOME_17_X64,$JAVA_HOME_21_X64"
+                if ./gradlew -p "ports/$port" genSources --max-workers=2 \
+                  "-Porg.gradle.java.installations.paths=$JAVA_HOME_8_X64,$JAVA_HOME_17_X64,$JAVA_HOME_21_X64"; then
+                  sources='✅'
+                else
+                  sources='❌'
+                  failed=1
+                  echo "::error::$port genSources failed"
+                fi
                 ;;
             esac
+            echo "::endgroup::"
+            echo "| $version | $jar | $sources |" >> "$GITHUB_STEP_SUMMARY"
           done
+          exit "$failed"

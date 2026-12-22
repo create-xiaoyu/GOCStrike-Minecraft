@@ -33,6 +33,19 @@ def targets():
     return dict(sorted(projects.items(), key=lambda entry: game_version(entry[0])))
 
 
+def build_matrix(names):
+    # 同一加载器下按版本号的前两段分组，让 1.21 和 1.21.1 同组，26.1 和 26.2 各自成组。
+    groups = {}
+    for name in sorted(names, key=game_version):
+        loader, version = name.split("-")
+        series = ".".join(version.split(".")[:2])
+        groups.setdefault((loader, series), []).append(name)
+    return [
+        {"loader": loader, "series": series, "targets": " ".join(group)}
+        for (loader, series), group in groups.items()
+    ]
+
+
 def java_version(mc):
     for minimum, java in [((26,), 25), ((1, 20, 5), 21), ((1, 18), 17), ((1, 17), 16)]:
         if mc >= minimum:
@@ -229,8 +242,7 @@ def main():
     if unknown:
         parser.error("Unknown targets: " + ", ".join(sorted(unknown)))
     if args.matrix:
-        # 每组最多四个版本，限制单次任务的磁盘和内存占用。老版本需逐个使用独立的 Gradle 设置。
-        print(json.dumps([" ".join(names[i:i + 4]) for i in range(0, len(names), 4)]))
+        print(json.dumps(build_matrix(names)))
         return
     if not args.verify_only:
         build(names, projects)
