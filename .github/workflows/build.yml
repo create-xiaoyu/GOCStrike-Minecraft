@@ -3,8 +3,22 @@ name: Build
 on: [push, pull_request]
 
 jobs:
-  build:
+  targets:
     runs-on: ubuntu-latest
+    outputs:
+      groups: ${{ steps.ports.outputs.groups }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: ports
+        run: echo "groups=$(python3 tools/ports.py --matrix)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: targets
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        targets: ${{ fromJSON(needs.targets.outputs.groups) }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -18,6 +32,7 @@ jobs:
           distribution: 'temurin'
           java-version: |
             8
+            16
             17
             21
             25
@@ -25,16 +40,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      # This is needed to be able to run ./gradlew below
-      # You can run `git update-index --chmod +x gradlew` then remove this step.
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
-      - name: Build the root project and its ports
-        run: ./gradlew build "-Porg.gradle.java.installations.paths=$JAVA_HOME_17_X64,$JAVA_HOME_21_X64,$JAVA_HOME_25_X64"
-
-      - name: Build Forge 1.7.10
-        run: ./gradlew -p ports/forge-1.7.10 build "-Porg.gradle.java.installations.paths=$JAVA_HOME_8_X64"
-
-      - name: Build Forge 1.12.2
-        run: ./gradlew -p ports/forge-1.12.2 build "-Porg.gradle.java.installations.paths=$JAVA_HOME_8_X64"
+      - name: Build and verify release JARs
+        env:
+          PORTS: ${{ matrix.targets }}
+        run: python3 tools/ports.py $PORTS

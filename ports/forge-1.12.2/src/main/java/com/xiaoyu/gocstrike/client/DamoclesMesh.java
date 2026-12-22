@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import org.joml.Matrix4f;
 
@@ -79,6 +80,14 @@ final class DamoclesMesh {
                 }
             }
             index++;
+        }
+    }
+
+    void forEachFace(Consumer<Vertex[]> consumer) {
+        for (Fragment fragment : fragments) {
+            for (Face face : fragment.faces) {
+                consumer.accept(face.vertices);
+            }
         }
     }
 
@@ -188,10 +197,10 @@ final class DamoclesMesh {
         return index;
     }
 
-    private static final class Point implements Comparable<Point> {
-        private final float x;
-        private final float y;
-        private final float z;
+    static final class Point implements Comparable<Point> {
+        final float x;
+        final float y;
+        final float z;
 
         private Point(float x, float y, float z) {
             this.x = x;
@@ -245,9 +254,9 @@ final class DamoclesMesh {
         }
     }
 
-    private static final class Vertex {
-        private final Point point;
-        private final int color;
+    static final class Vertex {
+        final Point point;
+        final int color;
 
         private Vertex(Point point, int color) {
             this.point = point;

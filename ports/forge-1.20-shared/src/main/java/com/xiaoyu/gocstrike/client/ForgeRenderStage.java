@@ -4,6 +4,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.xiaoyu.gocstrike.GOCStrike;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent.Stage;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -31,6 +32,11 @@ public final class ForgeRenderStage {
             worldViewCaptured = false;
             StrikeBloom.render(WORLD_VIEW, event.getPartialTick(), event.getCamera().getPosition(), event.getFrustum());
         }
+    }
+
+    @SubscribeEvent
+    public static void renderOverlay(RenderGuiEvent.Post event) {
+        StrikeEffects.renderFinalFlash(event.getGuiGraphics(), event.getPartialTick());
     }
 
     static VertexBuffer createVertexBuffer() {

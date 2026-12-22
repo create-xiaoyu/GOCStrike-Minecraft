@@ -24,14 +24,9 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.client.event.RegisterShadersEvent;
 
 /** 对特效几何单独执行屏幕空间泛光。 */
-@EventBusSubscriber(modid = GOCStrike.MODID, value = Dist.CLIENT)
 public final class StrikeBloom {
     private static ShaderInstance blurShader;
     private static ShaderInstance compositeShader;
@@ -58,11 +53,7 @@ public final class StrikeBloom {
                 shader -> compositeShader = shader);
     }
 
-    @SubscribeEvent
-    public static void tick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    static void tick() {
         if (Minecraft.getInstance().level == null) {
             releaseTargets();
             StrikeRenderer.releaseGeometry();
@@ -107,8 +98,7 @@ public final class StrikeBloom {
         ShaderInstance previousShader = RenderSystem.getShader();
         int previousTexture = RenderSystem.getShaderTexture(0);
         float[] previousColor = RenderSystem.getShaderColor().clone();
-        var modelView = RenderSystem.getModelViewStack();
-        modelView.pushPose();
+        ForgeModelView.push();
         try {
             ensureTargets(main.width, main.height);
             mask.clear(Minecraft.ON_OSX);
@@ -122,7 +112,7 @@ public final class StrikeBloom {
             RenderSystem.defaultBlendFunc();
             RenderSystem.setShaderColor(1, 1, 1, 1);
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            ForgeRenderApi.multiplyPose(modelView, view);
+            ForgeModelView.multiply(view);
             RenderSystem.applyModelViewMatrix();
 
             // 只给剑的光晕染蓝，保留主画面里的白色剑芯和 OBJ 的细节配色。
@@ -159,7 +149,7 @@ public final class StrikeBloom {
             composite(quarterGlow, 1.25F);
         } finally {
             ForgeRenderStage.restoreTarget(previousFramebuffer, main);
-            modelView.popPose();
+            ForgeModelView.pop();
             RenderSystem.applyModelViewMatrix();
             RenderSystem.setShader(() -> previousShader);
             RenderSystem.setShaderTexture(0, previousTexture);

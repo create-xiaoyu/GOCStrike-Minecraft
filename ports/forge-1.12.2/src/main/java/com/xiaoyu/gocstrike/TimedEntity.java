@@ -8,7 +8,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
-import net.minecraft.util.math.Vec3d;
+import org.joml.Vector3d;
 import net.minecraft.world.World;
 
 public abstract class TimedEntity extends Entity {
@@ -52,8 +52,8 @@ public abstract class TimedEntity extends Entity {
         return player.getUniqueID().equals(owner);
     }
 
-    public Vec3d renderPosition(float partialTick) {
-        return new Vec3d(
+    public Vector3d renderPosition(float partialTick) {
+        return new Vector3d(
                 prevPosX + (posX - prevPosX) * partialTick,
                 prevPosY + (posY - prevPosY) * partialTick,
                 prevPosZ + (posZ - prevPosZ) * partialTick);

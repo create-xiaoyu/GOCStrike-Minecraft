@@ -4,19 +4,18 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.registry.EntityEntry;
-import net.minecraftforge.fml.common.registry.EntityEntryBuilder;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import net.minecraftforge.common.ForgeChunkManager;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.world.WorldEvent;
+import net.minecraftforge.fml.common.event.FMLServerStoppingEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraft.item.Item;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Mod(modid = GOCStrike.MODID, name = "GOC Strike", useMetadata = true, acceptedMinecraftVersions = "[1.12.2]")
+@Mod(modid = GOCStrike.MODID, name = "GOC Strike", useMetadata = true, acceptedMinecraftVersions = ForgeLegacyApi.ACCEPTED_MINECRAFT_VERSIONS)
 public final class GOCStrike {
     public static final String MODID = "gocstrike";
     public static final Logger LOGGER = LogManager.getLogger(MODID);
@@ -31,6 +30,11 @@ public final class GOCStrike {
     public static final SoundEvent EMPLACEMENT_SCORE = createSound("emplacement_score");
     public static final SoundEvent DAMOCLES_SCORE = createSound("damocles_score");
 
+    public GOCStrike() {
+        // Forge 1.11 在 preInit 之前就会发布注册事件。
+        MinecraftForge.EVENT_BUS.register(this);
+    }
+
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         // 演出不写入存档，重载的旧票据也不重新强制加载。
@@ -39,7 +43,6 @@ public final class GOCStrike {
                 ForgeChunkManager.releaseTicket(ticket);
             }
         });
-        MinecraftForge.EVENT_BUS.register(this);
         proxy.init();
     }
 
@@ -64,22 +67,11 @@ public final class GOCStrike {
 
     @SubscribeEvent
     public void registerEntities(RegistryEvent.Register<EntityEntry> event) {
-        event.getRegistry().register(EntityEntryBuilder.create().entity(StrikeEntity.class)
-                .id(new ResourceLocation(MODID, "thaumaturgic_strike"), 0).name("thaumaturgic_strike")
-                .tracker(512, 20, false).build());
-        event.getRegistry().register(EntityEntryBuilder.create().entity(DamoclesEntity.class)
-                .id(new ResourceLocation(MODID, "damocles_sword"), 1).name("damocles_sword")
-                .tracker(256, 1, true).build());
+        ForgeEntityRegistration.register(this, event);
     }
 
-    @SubscribeEvent
-    public void unload(WorldEvent.Unload event) {
-        if (!event.getWorld().isRemote) {
-            for (Object entity : event.getWorld().loadedEntityList) {
-                if (entity instanceof DamoclesEntity) {
-                    ((DamoclesEntity) entity).setDead();
-                }
-            }
-        }
+    @Mod.EventHandler
+    public void stopping(FMLServerStoppingEvent event) {
+        DamoclesEntity.cancelAll();
     }
 }

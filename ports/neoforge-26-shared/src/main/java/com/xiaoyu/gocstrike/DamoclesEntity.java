@@ -6,8 +6,6 @@ import java.util.WeakHashMap;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -27,7 +25,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-public class DamoclesEntity extends Entity {
+public class DamoclesEntity extends TransientEntity {
     private static final float MAX_LIFT = 9;
     private static final double FLIGHT_SPEED = 1.8;
     private static final int FLIGHT_TICKS = 36;
@@ -113,6 +111,10 @@ public class DamoclesEntity extends Entity {
         if (entityData.get(IMPACT_AT) < 0 && (caster == null || !caster.isAlive())) {
             cancel();
         } else if (hasLocked()) {
+            // 旧版本的模拟票据只能维持区块，维度无人时还需延续实体计时。
+            if (DamoclesTicket.REQUIRES_EMPTY_TIMER_RESET && showChunk != null && server.players().isEmpty()) {
+                server.resetEmptyTime();
+            }
             tickLocked(server);
         } else {
             tickFlight(server);
@@ -168,9 +170,9 @@ public class DamoclesEntity extends Entity {
         // 特效锚点和目标共用此列区块。观众后退时保留服务端实体 tick，收尾或取消时立即释放。
         showChunk = chunkPosition();
         var tickets = SHOW_TICKETS.computeIfAbsent(server, ignored -> new HashMap<>());
-        if (tickets.merge(showChunk, 1, Integer::sum) == 1) {
-            server.getChunkSource().addTicketWithRadius(GOCStrike.SHOW_TICKET.get(), showChunk, TICKING_RADIUS);
-        }
+        tickets.merge(showChunk, 1, Integer::sum);
+        // 同一区块复用一张票。每次锁定都要刷新 90 秒时限，避免后施放的剑在下刺前失去区块更新。
+        server.getChunkSource().addTicketWithRadius(GOCStrike.SHOW_TICKET.get(), showChunk, TICKING_RADIUS);
         entityData.set(START, server.getGameTime());
     }
 
@@ -207,7 +209,7 @@ public class DamoclesEntity extends Entity {
             server.playSound(null, getX(), contactY, getZ(),
                     SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 10.0F, 0.66F);
             server.playSound(null, getX(), contactY, getZ(),
-                    SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 9.0F, 1.16F);
+                    DamoclesSounds.crystalBreak(), SoundSource.PLAYERS, 9.0F, 1.16F);
             if (target != null) {
                 try {
                     StrikeEntity.eraseTarget(target);
@@ -283,11 +285,4 @@ public class DamoclesEntity extends Entity {
         return false;
     }
 
-    @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-    }
-
-    @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
-    }
 }

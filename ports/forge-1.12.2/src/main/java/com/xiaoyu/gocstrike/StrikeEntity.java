@@ -10,7 +10,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.DamageSource;
 import net.minecraft.inventory.ContainerPlayer;
 import net.minecraft.inventory.InventoryCrafting;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
 
@@ -75,21 +74,21 @@ public final class StrikeEntity extends TimedEntity {
             if (player.isSpectator()) {
                 return;
             }
-            player.inventory.setItemStack(ItemStack.EMPTY);
+            player.inventory.setItemStack(ForgeItemApi.emptyStack());
             player.inventory.clearMatchingItems(null, -1, -1, null);
             // 关闭合成界面会退回材料。退回后再清背包，随后走原版玩家死亡流程。
             player.closeScreen();
             if (player.inventoryContainer instanceof ContainerPlayer) {
                 InventoryCrafting crafting = ((ContainerPlayer) player.inventoryContainer).craftMatrix;
                 for (int slot = 0; slot < crafting.getSizeInventory(); slot++) {
-                    crafting.setInventorySlotContents(slot, ItemStack.EMPTY);
+                    crafting.setInventorySlotContents(slot, ForgeItemApi.emptyStack());
                 }
             }
             player.inventory.clearMatchingItems(null, -1, -1, null);
             player.inventory.markDirty();
             player.setHealth(0);
             player.onDeath(DamageSource.OUT_OF_WORLD);
-            player.connection.disconnect(new TextComponentTranslation("message.gocstrike.erased"));
+            ForgeLegacyApi.disconnect(player, new TextComponentTranslation("message.gocstrike.erased"));
         } else {
             target.setDead();
         }

@@ -1,0 +1,7 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+ext.neoVersion = '21.10.64'
+ext.legacyTextureSampling = true
+apply from: rootProject.file('ports/neoforge-1.21.9-11-shared/neoforge.gradle')

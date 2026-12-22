@@ -8,14 +8,13 @@ import java.nio.charset.StandardCharsets;
 import com.xiaoyu.gocstrike.DamoclesEntity;
 import com.xiaoyu.gocstrike.DamoclesTimeline;
 import com.xiaoyu.gocstrike.StrikeEntity;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraft.world.World;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.shader.Framebuffer;
-import net.minecraft.util.math.Vec3d;
-import net.minecraftforge.client.event.RenderWorldLastEvent;
-import net.minecraftforge.event.world.WorldEvent;
+import org.joml.Vector3d;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL14;
@@ -40,10 +39,9 @@ public final class LegacyBloom {
         this.mesh = mesh;
     }
 
-    @SubscribeEvent
-    public void render(RenderWorldLastEvent event) {
+    void render(World world, float partialTicks) {
         Minecraft game = Minecraft.getMinecraft();
-        if (game.world == null) {
+        if (world == null) {
             return;
         }
         sword.clear();
@@ -51,20 +49,20 @@ public final class LegacyBloom {
         seal.clear();
         strike.clear();
         RenderManager renderManager = game.getRenderManager();
-        Vec3d camera = new Vec3d(renderManager.viewerPosX, renderManager.viewerPosY, renderManager.viewerPosZ);
-        for (Object object : game.world.loadedEntityList) {
+        Vector3d camera = new Vector3d(renderManager.viewerPosX, renderManager.viewerPosY, renderManager.viewerPosZ);
+        for (Object object : world.loadedEntityList) {
             if (object instanceof StrikeEntity) {
                 StrikeEntity entity = (StrikeEntity) object;
-                if (!entity.isDead && entity.hasStarted() && entity.elapsed(event.getPartialTicks()) < StrikeEntity.DURATION
+                if (!entity.isDead && entity.hasStarted() && entity.elapsed(partialTicks) < StrikeEntity.DURATION
                         && entity.getDistanceSq(camera.x, camera.y, camera.z) < 512 * 512) {
-                    strikeGeometry.appendStrike(strike, entity, event.getPartialTicks(), camera);
+                    strikeGeometry.appendStrike(strike, entity, partialTicks, camera);
                 }
             } else if (object instanceof DamoclesEntity) {
                 DamoclesEntity entity = (DamoclesEntity) object;
                 int range = entity.hasLocked() ? 256 : 128;
-                if (!entity.isDead && entity.renderTime(event.getPartialTicks()) < DamoclesTimeline.END
+                if (!entity.isDead && entity.renderTime(partialTicks) < DamoclesTimeline.END
                         && entity.getDistanceSq(camera.x, camera.y, camera.z) < range * range) {
-                    damoclesGeometry.append(entity, event.getPartialTicks(), camera, mesh, sword, effects, seal);
+                    damoclesGeometry.append(entity, partialTicks, camera, mesh, sword, effects, seal);
                 }
             }
         }
@@ -78,6 +76,9 @@ public final class LegacyBloom {
         int readTarget = gl30 ? GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING) : 0;
         boolean shaders = GLContext.getCapabilities().OpenGL20;
         int previousProgram = shaders ? GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM) : 0;
+        int oldUnit = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
+        GlStateManager.setActiveTexture(GL13.GL_TEXTURE0);
+        int oldTexture = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
         try {
             if (shaders) {
@@ -124,6 +125,9 @@ public final class LegacyBloom {
                 GL20.glUseProgram(previousProgram);
             }
             GL11.glPopAttrib();
+            // 驱动恢复绑定后，还要同步原版的纹理缓存，避免下一帧跳过相同纹理的绑定。
+            GlStateManager.bindTexture(oldTexture);
+            GlStateManager.setActiveTexture(oldUnit);
         }
     }
 
@@ -152,11 +156,13 @@ public final class LegacyBloom {
 
         GL11.glDisable(GL11.GL_CULL_FACE);
         GL11.glEnable(GL11.GL_TEXTURE_2D);
-        game.getTextureManager().bindTexture(DamoclesGeometry.GOC_SEAL);
-        if (isMask) {
-            maskGeometry.tint(0.20F, 0.45F, 1, true);
+        if (!seal.isEmpty()) {
+            game.getTextureManager().bindTexture(DamoclesGeometry.GOC_SEAL);
+            if (isMask) {
+                maskGeometry.tint(0.20F, 0.45F, 1, true);
+            }
+            seal.draw();
         }
-        seal.draw();
 
         GL11.glEnable(GL11.GL_CULL_FACE);
         GL11.glDisable(GL11.GL_TEXTURE_2D);
@@ -225,21 +231,14 @@ public final class LegacyBloom {
         return result;
     }
 
-    @SubscribeEvent
-    public void unload(WorldEvent.Unload event) {
-        if (event.getWorld().isRemote) {
-            releaseTargets();
-        }
-    }
-
-    private void releaseTargets() {
+    void releaseTargets() {
         if (mask == null) {
             return;
         }
         // 旧版 deleteFramebuffer 会绑定默认目标，删除后恢复世界当前的读写目标。
         int drawTarget = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
         int readTarget = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
-        GL11.glPushAttrib(GL11.GL_TEXTURE_BIT);
+        int oldTexture = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
         try {
             for (Framebuffer target : new Framebuffer[]{mask, halfScratch, halfGlow, quarterScratch, quarterGlow}) {
                 if (target != null) {
@@ -250,7 +249,7 @@ public final class LegacyBloom {
         } finally {
             GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, readTarget);
             GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, drawTarget);
-            GL11.glPopAttrib();
+            GlStateManager.bindTexture(oldTexture);
         }
     }
 

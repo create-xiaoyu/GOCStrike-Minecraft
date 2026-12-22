@@ -1,0 +1,36 @@
+plugins {
+    id 'java'
+    id 'xyz.wagyourtail.unimined' version '1.4.1'
+}
+
+ext.forgeVersion = '50.2.17'
+ext.packFormat = 32
+ext.dataPackFormat = 41
+ext.fmlVersion = '0'
+ext.portJavaVersion = 21
+ext.sharedSourceOverrides = [
+        'com/xiaoyu/gocstrike/StrikeEntity.java',
+        'com/xiaoyu/gocstrike/DamoclesEntity.java',
+        'com/xiaoyu/gocstrike/StrikeItem.java',
+        'com/xiaoyu/gocstrike/DamoclesItem.java',
+        'com/xiaoyu/gocstrike/ForgeSyncedTime.java',
+        'com/xiaoyu/gocstrike/client/ForgeRenderStage.java',
+        'com/xiaoyu/gocstrike/client/ForgeRenderApi.java',
+        'com/xiaoyu/gocstrike/client/ForgeModelView.java',
+]
+ext.entrypointSources = 'ports/forge-1.20.1/src/main/java'
+apply from: '../forge-1.20-late-shared/forge.gradle'
+
+// 1.20.6 的同步数据构建器、物品提示和音效接口与 1.21.1 相同。
+// 只有移除回调沿用 Forge 的旧名；在编译前适配，避免维护第二份实体逻辑。
+def forgeEntities = tasks.register('prepareForgeEntities', Sync) {
+    from(file('../../src/main/java')) {
+        include('**/StrikeEntity.java', '**/DamoclesEntity.java', '**/StrikeItem.java', '**/DamoclesItem.java')
+        filteringCharset = 'UTF-8'
+        filesMatching('**/DamoclesEntity.java') {
+            filter { line -> line.replace('onRemovedFromLevel()', 'onRemovedFromWorld()') }
+        }
+    }
+    into(layout.buildDirectory.dir('generated/sources/forgeEntities'))
+}
+sourceSets.main.java.srcDir(forgeEntities)

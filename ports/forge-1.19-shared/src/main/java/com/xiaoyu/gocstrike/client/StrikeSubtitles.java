@@ -6,7 +6,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.google.gson.JsonParser;
 import com.xiaoyu.gocstrike.GOCStrike;
 
 import net.minecraft.client.Minecraft;
@@ -15,6 +14,7 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.network.chat.Component;
 import com.xiaoyu.gocstrike.ForgeComponents;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.GsonHelper;
 
 /** 沿演出时间轴显示参考视频字幕。 */
 public final class StrikeSubtitles {
@@ -31,7 +31,7 @@ public final class StrikeSubtitles {
         }
         List<Cue> cues = new ArrayList<>();
         try (var reader = new InputStreamReader(resource, StandardCharsets.UTF_8)) {
-            for (var entry : JsonParser.parseReader(reader).getAsJsonArray()) {
+            for (var entry : GsonHelper.parseArray(reader)) {
                 var cue = entry.getAsJsonObject();
                 cues.add(new Cue(cue.get("start").getAsFloat(), cue.get("resolved").getAsFloat(),
                         cue.get("end").getAsFloat(), cue.get("text").getAsString(),

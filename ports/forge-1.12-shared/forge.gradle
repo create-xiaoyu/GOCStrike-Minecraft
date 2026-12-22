@@ -1,0 +1,32 @@
+apply from: '../forge-1.12-shared/common.gradle'
+
+def minecraftVersion = project.name.substring('gocstrike-forge-'.length())
+unimined.minecraft {
+    version minecraftVersion
+    mappings {
+        searge()
+        mcp('stable', minecraftVersion.startsWith('1.8') ? '22-1.8.9' : '39-1.12')
+    }
+    minecraftForge {
+        loader forgeVersion
+    }
+    runs {
+        config('server') {
+            standardInput = System.in
+            args '--nogui'
+        }
+    }
+}
+
+tasks.named('remapJar') {
+    inputFile.set(tasks.named('shadowJar', Jar).flatMap { it.archiveFile })
+}
+
+tasks.named('processResources', ProcessResources) {
+    from(file('../forge-1.15/src/main/resources')) {
+        include 'assets/gocstrike/textures/damocles_white.png'
+    }
+    filesMatching('assets/gocstrike/models/item/damocles_sword.json') {
+        filter { line -> line.replace('gocstrike:items/thaumaturgic_strike', 'gocstrike:damocles_white') }
+    }
+}

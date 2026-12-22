@@ -4,7 +4,7 @@ import java.io.IOException;
 
 import com.xiaoyu.gocstrike.StrikeEntity;
 import org.joml.Matrix4f;
-import net.minecraft.util.math.Vec3d;
+import org.joml.Vector3d;
 
 final class StrikeGeometry {
     private final EmplacementAnimation animation;
@@ -18,8 +18,8 @@ final class StrikeGeometry {
         }
     }
 
-    void appendStrike(LegacyBatch sink, StrikeEntity entity, float partialTick, Vec3d camera) {
-        Vec3d relative = entity.renderPosition(1).subtract(camera);
+    void appendStrike(LegacyBatch sink, StrikeEntity entity, float partialTick, Vector3d camera) {
+        Vector3d relative = entity.renderPosition(1).sub(camera);
         strikeRoot.translation((float) relative.x, (float) relative.y, (float) relative.z).scale(StrikeEntity.WORLD_SCALE);
         for (EmplacementAnimation.Node node : animation.sample(entity.elapsed(partialTick), strikeRoot)) {
             if (!node.visible || node.vertices == null || node.pose[13] <= 0) {

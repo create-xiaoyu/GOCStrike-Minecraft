@@ -10,16 +10,14 @@ import javax.sound.sampled.AudioFormat;
 
 import com.xiaoyu.gocstrike.DamoclesEntity;
 import com.xiaoyu.gocstrike.DamoclesTimeline;
-import com.xiaoyu.gocstrike.GOCStrike;
+import com.xiaoyu.gocstrike.NeoForgePlatform;
 import com.xiaoyu.gocstrike.StrikeEntity;
 
-import net.minecraft.util.Util;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.AudioStream;
 import net.minecraft.client.sounds.SoundBufferLibrary;
-import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
@@ -27,9 +25,9 @@ import net.minecraft.world.entity.Entity;
 /** 非空间化流式配乐，新观众从当前演出时间开始听。 */
 public final class StrikeScore extends AbstractTickableSoundInstance {
     private static final SoundEvent SCORE = SoundEvent.createVariableRangeEvent(
-            Identifier.fromNamespaceAndPath(GOCStrike.MODID, "emplacement_score"));
+            NeoForgePlatform.id("emplacement_score"));
     private static final SoundEvent DAMOCLES_SCORE = SoundEvent.createVariableRangeEvent(
-            Identifier.fromNamespaceAndPath(GOCStrike.MODID, "damocles_score"));
+            NeoForgePlatform.id("damocles_score"));
     private final Entity entity;
     private final DoubleSupplier time;
     private final float duration;
@@ -89,7 +87,7 @@ public final class StrikeScore extends AbstractTickableSoundInstance {
                 }
                 throw new CompletionException(e);
             }
-        }, Util.nonCriticalIoPool());
+        }, NeoForgePlatform.soundIoExecutor());
     }
 
     private static final class OffsetStream implements AudioStream {

@@ -4,7 +4,7 @@
     "name": "GOC Strike",
     "description": "Thaumaturgic Strike and the Sword of Damocles",
     "version": "${modVersion}",
-    "mcversion": "1.12.2",
+    "mcversion": "${minecraftVersion}",
     "authorList": ["create_xiaoyu"],
     "logoFile": "gocstrike-logo.png"
   }

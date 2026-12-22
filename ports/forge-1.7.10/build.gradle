@@ -24,6 +24,12 @@ commonJava.srcDir(new File(sharedRoot, 'src/main/java'))
 commonJava.include('**/DamoclesTimeline.java', '**/EmplacementAnimation.java')
 sourceSets.main.java.source(commonJava)
 
+// 1.7.10 使用独立的 cpw.mods.fml 插件入口，掉落物判定沿用同一转换器。
+def dropTransformer = objects.sourceDirectorySet('dropTransformer', 'Legacy Forge dropped item damage')
+dropTransformer.srcDir(file('../forge-1.11-shared/src/main/java'))
+dropTransformer.include('**/core/DropTransformer.java')
+sourceSets.main.java.source(dropTransformer)
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
@@ -57,6 +63,11 @@ dependencies {
 }
 
 tasks.named('shadowJar') {
+    manifest.attributes(
+            'FMLCorePlugin': 'com.xiaoyu.gocstrike.core.FireCorePlugin',
+            'FMLCorePluginContainsFMLMod': 'true'
+    )
+
     configurations = [embedded]
     archiveClassifier = 'bundled-dev'
     relocate 'org.joml', 'com.xiaoyu.gocstrike.internal.joml'

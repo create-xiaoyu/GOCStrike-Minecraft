@@ -6,13 +6,10 @@ import org.joml.Quaternionf;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.xiaoyu.gocstrike.DamoclesEntity;
 import com.xiaoyu.gocstrike.DamoclesTimeline;
-import com.xiaoyu.gocstrike.GOCStrike;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 final class DamoclesGeometry {
-    static final Identifier GOC_SEAL = Identifier.fromNamespaceAndPath(GOCStrike.MODID, "textures/goc_seal.png");
     private static final float CORE_SCALE = 0.48F * DamoclesTimeline.GIANT_SCALE;
     private static final float CORE_CLEARANCE = 3.2F;
     private static final float SEAL_RADIUS = 8.5F;

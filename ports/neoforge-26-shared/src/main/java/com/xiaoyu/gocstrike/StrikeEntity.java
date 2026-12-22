@@ -3,8 +3,6 @@ package com.xiaoyu.gocstrike;
 import java.util.ArrayList;
 import java.util.UUID;
 
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -20,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
-public class StrikeEntity extends Entity {
+public class StrikeEntity extends TransientEntity {
     public static final float DURATION = 118.698667F;
     public static final float WORLD_SCALE = 2.4F;
     // 原编排在白光开始后 0.75 秒执行终击。
@@ -101,13 +99,13 @@ public class StrikeEntity extends Entity {
             }
         }
         GOCStrike.LOGGER.info("Final strike in {}: removed {} living entities, processed {} players",
-                level.dimension().identifier(), removed, players);
+                NeoForgePlatform.name(level.dimension()), removed, players);
     }
 
     static void eraseTarget(LivingEntity target) {
         if (target instanceof ServerPlayer player) {
             clearInventory(player);
-            player.kill(player.level());
+            player.kill((ServerLevel) player.level());
             player.connection.disconnect(Component.translatable("message.gocstrike.erased"));
         } else {
             // 普通生物直接移除，跳过伤害、死亡动画、掉落和经验。
@@ -143,11 +141,4 @@ public class StrikeEntity extends Entity {
         return false;
     }
 
-    @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-    }
-
-    @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
-    }
 }

@@ -10,16 +10,14 @@ import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
-import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.util.Mth;
 
 final class DamoclesMesh {
     private final List<Fragment> fragments;
 
-    DamoclesMesh(QuadCollection geometry) {
+    DamoclesMesh(List<Vertex[]> geometry) {
         var faces = new ArrayList<Face>();
-        for (BakedQuad quad : geometry.getAll()) {
+        for (Vertex[] quad : geometry) {
             faces.add(readFace(quad));
         }
 
@@ -101,9 +99,9 @@ final class DamoclesMesh {
     private static void emit(VertexConsumer builder, Matrix4f pose, Vertex vertex, float cut, float charge, float scatter) {
         Point point = vertex.point;
         int color = vertex.color;
-        float lit = Mth.clamp((charge * 1.14F - point.y) / 0.14F, 0, 1);
+        float lit = Math.clamp((charge * 1.14F - point.y) / 0.14F, 0, 1);
         if (cut > 0) {
-            float edge = 1 - Mth.clamp((point.y - cut) / 0.035F, 0, 1);
+            float edge = 1 - Math.clamp((point.y - cut) / 0.035F, 0, 1);
             lit = Math.max(lit, edge * 0.86F);
         }
         float gain = Mth.lerp(lit, 0.69F, 1F);
@@ -113,14 +111,10 @@ final class DamoclesMesh {
                 (color >>> 24) * (1 - scatter) / 255F);
     }
 
-    private static Face readFace(BakedQuad quad) {
-        var face = new Vertex[4];
+    private static Face readFace(Vertex[] face) {
         float midpoint = 0;
-        for (int index = 0; index < 4; index++) {
-            var vertex = quad.position(index);
-            var point = new Point(vertex.x(), vertex.y(), vertex.z());
-            face[index] = new Vertex(point, quad.bakedColors().color(index));
-            midpoint += point.y / 4;
+        for (Vertex vertex : face) {
+            midpoint += vertex.point.y / 4;
         }
         int band = midpoint >= 0.83F ? 3 : midpoint >= 0.55F ? 2 : midpoint > 0.26F ? 1 : 0;
         return new Face(face, band);
@@ -134,7 +128,7 @@ final class DamoclesMesh {
         return index;
     }
 
-    private record Point(float x, float y, float z) implements Comparable<Point> {
+    record Point(float x, float y, float z) implements Comparable<Point> {
         @Override
         public int compareTo(Point other) {
             int compare = Float.compare(x, other.x);
@@ -147,7 +141,7 @@ final class DamoclesMesh {
 
     private record Edge(Point start, Point end, int band) { }
 
-    private record Vertex(Point point, int color) {
+    record Vertex(Point point, int color) {
         Vertex intersect(Vertex end, float y) {
             float fraction = (y - point.y) / (end.point.y - point.y);
             var crossing = new Point(Mth.lerp(fraction, point.x, end.point.x), y,

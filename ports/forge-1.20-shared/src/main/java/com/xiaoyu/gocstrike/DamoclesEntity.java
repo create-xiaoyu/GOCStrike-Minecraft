@@ -151,7 +151,7 @@ public class DamoclesEntity extends Entity {
         captive = living;
         living.stopRiding();
         living.setDeltaMovement(Vec3.ZERO);
-        living.resetFallDistance();
+        living.fallDistance = 0;
         setPos(living.position());
         setDeltaMovement(Vec3.ZERO);
 
@@ -228,7 +228,7 @@ public class DamoclesEntity extends Entity {
     private void moveCaptive(Vec3 destination) {
         captive.stopRiding();
         captive.setDeltaMovement(Vec3.ZERO);
-        captive.resetFallDistance();
+        captive.fallDistance = 0;
         if (captive.position().distanceToSqr(destination) > 0.0004) {
             captive.teleportTo(destination.x, destination.y, destination.z);
         }

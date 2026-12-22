@@ -8,22 +8,18 @@ import java.util.WeakHashMap;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
-import net.minecraft.util.EnumHand;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import javax.annotation.Nullable;
 import net.minecraft.world.World;
 
-final class RitualItem extends Item {
+final class RitualItem extends ForgeItemApi {
     private final Map<EntityPlayer, Integer> lastUse = new WeakHashMap<>();
     private final boolean sword;
 
@@ -34,8 +30,7 @@ final class RitualItem extends Item {
     }
 
     @Override
-    public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {
-        ItemStack stack = player.getHeldItem(hand);
+    ActionResult<ItemStack> use(ItemStack stack, World world, EntityPlayer player) {
         if (player.isSpectator()) {
             return new ActionResult<>(EnumActionResult.PASS, stack);
         }
@@ -102,12 +97,12 @@ final class RitualItem extends Item {
     }
 
     private static void message(EntityPlayer player, String key) {
-        player.sendStatusMessage(new TextComponentTranslation("message.gocstrike." + key), true);
+        sendStatus(player, new TextComponentTranslation("message.gocstrike." + key));
     }
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void addInformation(ItemStack stack, @Nullable World world, List<String> lines, ITooltipFlag flag) {
+    void appendTooltip(List<String> lines) {
         if (sword) {
             tooltip(lines, "damocles_sword.use", TextFormatting.AQUA);
             tooltip(lines, "damocles_sword.lock", TextFormatting.GRAY);

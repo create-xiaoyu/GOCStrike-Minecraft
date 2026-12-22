@@ -2,7 +2,6 @@ package com.xiaoyu.gocstrike.client;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalDouble;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -16,13 +15,11 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
-import com.mojang.renderpearl.api.pipeline.BlendFactor;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
@@ -33,19 +30,13 @@ import com.xiaoyu.gocstrike.StrikeEntity;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.entity.NoopRenderer;
-import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
-import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.lwjgl.system.MemoryStack;
@@ -54,19 +45,14 @@ import org.lwjgl.system.MemoryStack;
 public final class StrikeBloom {
     private static final Vector4f CLEAR = new Vector4f();
     private static final Vector4f BLUE = new Vector4f(0.20F, 0.45F, 1, 1);
-    private static final StandaloneModelKey<QuadCollection> SWORD = new StandaloneModelKey<>(() -> "GOC Strike sword");
-    private static final RenderPipeline SOLID = geometryPipeline("solid", false, true);
-    private static final RenderPipeline TRANSLUCENT = geometryPipeline("translucent", false, false);
-    private static final RenderPipeline SEAL = geometryPipeline("seal", true, false);
-    private static final RenderPipeline BLUR = screenPipeline("bloom_blur", ColorTargetState.DEFAULT);
-    private static final RenderPipeline COMPOSITE = screenPipeline("bloom_composite", new ColorTargetState(
-            Optional.of(new BlendFunction(BlendFactor.ONE, BlendFactor.ONE_MINUS_SRC_COLOR)),
-            GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR));
+    private static final BloomPipeline SOLID = geometryPipeline("solid", false, true);
+    private static final BloomPipeline TRANSLUCENT = geometryPipeline("translucent", false, false);
+    private static final BloomPipeline SEAL = geometryPipeline("seal", true, false);
+    private static final BloomPipeline BLUR = screenPipeline("bloom_blur", ColorTargetState.DEFAULT);
+    private static final BloomPipeline COMPOSITE = screenPipeline("bloom_composite", BloomPipeline.screenBlend());
 
     private static StrikeGeometry strikeGeometry;
     private static DamoclesGeometry damoclesGeometry;
-    private static QuadCollection lastSword;
-    private static DamoclesMesh swordMesh;
     private static ByteBufferBuilder solidBuffer;
     private static ByteBufferBuilder translucentBuffer;
     private static ByteBufferBuilder sealBuffer;
@@ -88,9 +74,9 @@ public final class StrikeBloom {
         return Identifier.fromNamespaceAndPath(GOCStrike.MODID, path);
     }
 
-    private static RenderPipeline geometryPipeline(String name, boolean textured, boolean writeDepth) {
+    private static BloomPipeline geometryPipeline(String name, boolean textured, boolean writeDepth) {
         String shader = textured ? "core/position_tex_color" : "core/position_color";
-        var builder = RenderPipeline.builder()
+        var builder = BloomPipeline.builder()
                 .withLocation(id("pipeline/" + name))
                 .withVertexShader(shader)
                 .withFragmentShader(shader)
@@ -104,38 +90,26 @@ public final class StrikeBloom {
         if (textured) {
             builder.withBindGroupLayout(BindGroupLayouts.SAMPLER0);
         }
-        return builder.build();
+        return new BloomPipeline(builder.build());
     }
 
-    private static RenderPipeline screenPipeline(String name, ColorTargetState blend) {
-        return RenderPipeline.builder()
+    private static BloomPipeline screenPipeline(String name, ColorTargetState blend) {
+        var builder = BloomPipeline.builder()
                 .withLocation(id("pipeline/" + name))
-                .withVertexShader("core/screenquad")
+                .withVertexShader(BloomPipeline.SCREEN_SHADER)
                 .withFragmentShader(id("core/" + name))
                 .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
                 .withBindGroupLayout(BindGroupLayout.builder().withUniform("GocBloom", UniformType.UNIFORM_BUFFER).build())
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
                 .withColorTargetState(blend)
-                .withCull(false)
-                .build();
-    }
-
-    @SubscribeEvent
-    public static void register(EntityRenderersEvent.RegisterRenderers event) {
-        // 实体承担同步和跟踪。特效几何由 AfterLevel 统一绘制，便于与场景共用深度。
-        event.registerEntityRenderer(GOCStrike.STRIKE.get(), NoopRenderer::new);
-        event.registerEntityRenderer(GOCStrike.DAMOCLES.get(), NoopRenderer::new);
-    }
-
-    @SubscribeEvent
-    public static void registerModels(ModelEvent.RegisterStandalone event) {
-        event.register(SWORD, SimpleUnbakedStandaloneModel.quadCollection(id("item/damocles_sword")));
+                .withCull(false);
+        return new BloomPipeline(builder.build());
     }
 
     @SubscribeEvent
     public static void registerPipelines(RegisterRenderPipelinesEvent event) {
-        for (RenderPipeline pipeline : List.of(SOLID, TRANSLUCENT, SEAL, BLUR, COMPOSITE)) {
-            event.registerPipeline(pipeline);
+        for (BloomPipeline pipeline : List.of(SOLID, TRANSLUCENT, SEAL, BLUR, COMPOSITE)) {
+            pipeline.register(event);
         }
     }
 
@@ -160,6 +134,7 @@ public final class StrikeBloom {
         BufferBuilder translucent = null;
         BufferBuilder seal = null;
         BufferBuilder strike = null;
+        DamoclesMesh swordMesh = null;
         for (var entity : game.level.entitiesForRendering()) {
             if (entity.isRemoved()) {
                 continue;
@@ -177,11 +152,7 @@ public final class StrikeBloom {
                     solid = colorBuilder(solidBuffer);
                     translucent = colorBuilder(translucentBuffer);
                     seal = new BufferBuilder(sealBuffer, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-                    QuadCollection model = game.getModelManager().getStandaloneModel(SWORD);
-                    if (model != lastSword) {
-                        swordMesh = model == null ? null : new DamoclesMesh(model);
-                        lastSword = model;
-                    }
+                    swordMesh = SwordModel.get(game.getModelManager());
                 }
                 damoclesGeometry.append(sword, partialTick, camera.pos, swordMesh, solid, translucent, seal);
             }
@@ -202,7 +173,7 @@ public final class StrikeBloom {
         Draw strikeDraw = upload(encoder, strike);
         // 首次取得法印贴图可能触发 GPU 上传，必须在打开渲染通道前完成。
         GpuTextureView sealTexture = sealDraw == null ? null
-                : game.getTextureManager().getTexture(DamoclesGeometry.GOC_SEAL).getTextureView();
+                : StrikeClient.sealTexture(game);
         var matrix = new Matrix4f(event.getModelViewMatrix());
         var plain = RenderSystem.getDynamicUniforms().writeTransform(matrix);
         var blue = RenderSystem.getDynamicUniforms().writeTransform(matrix, BLUE);
@@ -238,12 +209,11 @@ public final class StrikeBloom {
             GpuTextureView sealTexture, Draw strike) {
         var indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         var sealIndices = seal == null ? null : indices.getBuffer(seal.indices);
-        try (var pass = encoder.createRenderPass(() -> "GOC Strike geometry", target.getColorTextureView(),
-                clear ? Optional.of(CLEAR) : Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+        try (var pass = BloomPipeline.geometryPass(encoder, target, clear ? Optional.of(CLEAR) : Optional.empty())) {
             draw(pass, SOLID, sword, swordColor);
             draw(pass, TRANSLUCENT, effects, swordColor);
             if (seal != null) {
-                pass.setPipeline(RenderSystem.getCompiledPipeline(SEAL));
+                SEAL.bind(pass);
                 pass.setUniform("Projection", RenderSystem.getProjectionMatrixBuffer());
                 pass.setUniform("DynamicTransforms", swordColor);
                 pass.setUniform("Sampler0", sealTexture, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
@@ -255,9 +225,9 @@ public final class StrikeBloom {
         }
     }
 
-    private static void draw(RenderPass pass, RenderPipeline pipeline, Draw geometry, GpuBufferSlice transform) {
+    private static void draw(RenderPass pass, BloomPipeline pipeline, Draw geometry, GpuBufferSlice transform) {
         if (geometry != null) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+            pipeline.bind(pass);
             pass.setUniform("Projection", RenderSystem.getProjectionMatrixBuffer());
             pass.setUniform("DynamicTransforms", transform);
             pass.setVertexBuffer(0, geometry.vertices);
@@ -265,7 +235,7 @@ public final class StrikeBloom {
         }
     }
 
-    private static void screen(CommandEncoder encoder, RenderPipeline pipeline, RenderTarget input, RenderTarget output,
+    private static void screen(CommandEncoder encoder, BloomPipeline pipeline, RenderTarget input, RenderTarget output,
             float stepX, float stepY, float strength) {
         GpuBufferSlice parameters;
         try (MemoryStack memory = MemoryStack.stackPush()) {
@@ -273,8 +243,8 @@ public final class StrikeBloom {
             bytes.putFloat(stepX).putFloat(stepY).putFloat(strength).putFloat(0).flip();
             parameters = encoder.transientMemory().uploadGpu(bytes, 256, GpuBuffer.USAGE_UNIFORM);
         }
-        try (var pass = encoder.createRenderPass(() -> "GOC Strike bloom", output.getColorTextureView(), Optional.empty())) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+        try (var pass = BloomPipeline.screenPass(encoder, output)) {
+            pipeline.bind(pass);
             pass.setUniform("GocBloom", parameters);
             pass.setUniform("Sampler0", input.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             pass.draw(3, 1, 0, 0);

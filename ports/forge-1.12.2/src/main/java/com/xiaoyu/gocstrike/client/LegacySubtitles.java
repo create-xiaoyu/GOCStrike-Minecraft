@@ -11,12 +11,12 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.xiaoyu.gocstrike.StrikeEntity;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraft.world.World;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.entity.Entity;
-import net.minecraftforge.client.event.RenderGameOverlayEvent;
+import net.minecraft.client.gui.ScaledResolution;
 import org.lwjgl.opengl.GL11;
 
 public final class LegacySubtitles {
@@ -38,24 +38,23 @@ public final class LegacySubtitles {
         }
     }
 
-    @SubscribeEvent
-    public void render(RenderGameOverlayEvent.Post event) {
+    void render(World world, FontRenderer font, ScaledResolution resolution, float partialTicks) {
         Minecraft game = Minecraft.getMinecraft();
-        if (event.getType() != RenderGameOverlayEvent.ElementType.ALL || game.world == null || game.getRenderViewEntity() == null) {
+        if (world == null || game.getRenderViewEntity() == null) {
             return;
         }
-        for (Object object : game.world.loadedEntityList) {
+        for (Object object : world.loadedEntityList) {
             if (!(object instanceof StrikeEntity)) {
                 continue;
             }
             StrikeEntity strike = (StrikeEntity) object;
-            float time = strike.elapsed(event.getPartialTicks());
+            float time = strike.elapsed(partialTicks);
             if (strike.isDead || !strike.hasStarted() || time >= StrikeEntity.DURATION) {
                 continue;
             }
-            int width = event.getResolution().getScaledWidth();
-            int height = event.getResolution().getScaledHeight();
-            drawCaption(game.fontRenderer, width, height, time);
+            int width = resolution.getScaledWidth();
+            int height = resolution.getScaledHeight();
+            drawCaption(font, width, height, time);
             if (time >= 113.322667F) {
                 Entity eye = game.getRenderViewEntity();
                 float opacity = flashOpacity(time, (float) strike.getDistance(eye.posX, eye.posY, eye.posZ));

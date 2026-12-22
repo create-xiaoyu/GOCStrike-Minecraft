@@ -14,8 +14,10 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.ChunkPos;
+import org.joml.Vector3d;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
+import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.ForgeChunkManager;
 
 public final class DamoclesEntity extends TimedEntity {
@@ -84,10 +86,10 @@ public final class DamoclesEntity extends TimedEntity {
         return dataManager.get(HEIGHT);
     }
 
-    public Vec3d captiveFeet(float partialTick) {
+    public Vector3d captiveFeet(float partialTick) {
         Entity target = world.getEntityByID(dataManager.get(TARGET_ID));
         if (target != null && target.isEntityAlive()) {
-            return new Vec3d(
+            return new Vector3d(
                     target.prevPosX + (target.posX - target.prevPosX) * partialTick,
                     target.prevPosY + (target.posY - target.prevPosY) * partialTick + target.getEntityBoundingBox().minY - target.posY,
                     target.prevPosZ + (target.posZ - target.prevPosZ) * partialTick);
@@ -95,12 +97,12 @@ public final class DamoclesEntity extends TimedEntity {
         return renderPosition(partialTick).add(0, lift(elapsed(partialTick)), 0);
     }
 
-    public Vec3d flightDirection(float partialTick) {
+    public Vector3d flightDirection(float partialTick) {
         float pitch = prevRotationPitch + (rotationPitch - prevRotationPitch) * partialTick;
         float yaw = prevRotationYaw + MathHelper.wrapDegrees(rotationYaw - prevRotationYaw) * partialTick;
         double p = Math.toRadians(pitch);
         double y = Math.toRadians(yaw);
-        return new Vec3d(-Math.sin(y) * Math.cos(p), -Math.sin(p), Math.cos(y) * Math.cos(p));
+        return new Vector3d(-Math.sin(y) * Math.cos(p), -Math.sin(p), Math.cos(y) * Math.cos(p));
     }
 
     @Override
@@ -213,7 +215,8 @@ public final class DamoclesEntity extends TimedEntity {
         dataManager.set(TARGET_ID, target.getEntityId());
         ticket = ForgeChunkManager.requestTicket(GOCStrike.instance, world, ForgeChunkManager.Type.NORMAL);
         if (ticket != null) {
-            ForgeChunkManager.forceChunk(ticket, new ChunkPos(MathHelper.floor(posX) >> 4, MathHelper.floor(posZ) >> 4));
+            // 使用命中目标所在区块的坐标，兼容 1.9 的 ChunkCoordIntPair 和后续版本的 ChunkPos。
+            ForgeChunkManager.forceChunk(ticket, world.getChunk(new BlockPos(posX, posY, posZ)).getPos());
         }
         start();
     }
@@ -285,6 +288,18 @@ public final class DamoclesEntity extends TimedEntity {
                 ((EntityPlayerMP) captive).setPositionAndUpdate(posX, y, posZ);
             } else {
                 captive.setPosition(posX, y, posZ);
+            }
+        }
+    }
+
+    static void cancelAll() {
+        // Forge 在 WorldEvent.Unload 的最高优先级监听器中已移除强制加载表。
+        // 关服时提前归还目标、释放票据，避免在世界保存后再次访问已卸载的区块。
+        for (WorldServer world : DimensionManager.getWorlds()) {
+            for (Entity entity : world.loadedEntityList) {
+                if (entity instanceof DamoclesEntity && !entity.isDead) {
+                    ((DamoclesEntity) entity).cancel();
+                }
             }
         }
     }

@@ -1,0 +1,80 @@
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow' version '9.6.1'
+    id 'xyz.wagyourtail.unimined' version '1.4.1'
+}
+
+def root = file('../..')
+def modProperties = new Properties()
+new File(root, 'gradle.properties').withInputStream { modProperties.load(it) }
+version = modProperties.mod_version
+group = modProperties.mod_group_id
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+
+unimined.minecraft {
+    version '1.13.2'
+    mappings {
+        searge()
+        mcp('snapshot', '20180921-1.13')
+    }
+    minecraftForge { loader '25.0.223' }
+    runs {
+        config('server') {
+            standardInput = System.in
+            args '--nogui'
+        }
+    }
+}
+
+def timeline = objects.sourceDirectorySet('sharedTimeline', 'Shared animation and timeline')
+timeline.srcDir(new File(root, 'src/main/java'))
+timeline.include('**/DamoclesTimeline.java', '**/EmplacementAnimation.java')
+sourceSets.main.java.source(timeline)
+
+def legacy = objects.sourceDirectorySet('legacyEffects', 'Shared legacy geometry and score codec')
+legacy.srcDir(file('../forge-1.12.2/src/main/java'))
+legacy.include('**/DamoclesMesh.java', '**/DamoclesGeometry.java', '**/StrikeGeometry.java',
+        '**/LegacyMath.java', '**/ScoreCodec.java')
+sourceSets.main.java.source(legacy)
+def lwjgl3 = objects.sourceDirectorySet('lwjgl3Batch', 'Shared LWJGL 3 vertex batching')
+lwjgl3.srcDir(file('../forge-1.16-shared/src/main/java'))
+lwjgl3.include('**/LegacyBatch.java')
+sourceSets.main.java.source(lwjgl3)
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+tasks.named('processResources', ProcessResources) {
+    def metadata = [modVersion: version.toString(), forgeVersion: '25.0.223', fmlVersion: '25',
+            minecraftVersion: '1.13.2', packFormat: 4]
+    inputs.properties(metadata)
+    filteringCharset = 'UTF-8'
+    from(new File(root, 'src/main/resources')) {
+        exclude 'META-INF/**', 'assets/gocstrike/models/item/damocles_sword.json'
+    }
+    from('../forge-1.20-shared/src/main/resources') { include 'META-INF/mods.toml' }
+    from('../forge-1.12.2/src/main/resources') {
+        include 'assets/gocstrike/shaders/legacy/**', 'assets/gocstrike/models/item/damocles_sword.json'
+    }
+    from(root) {
+        include 'LICENSE', 'MODEL_LICENSE.txt', 'TEMPLATE_LICENSE.txt'
+        into 'META-INF/licenses'
+    }
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) { expand(metadata) }
+    filesMatching('assets/gocstrike/models/item/damocles_sword.json') {
+        filter { line -> line.replace('gocstrike:items/thaumaturgic_strike', 'gocstrike:item/thaumaturgic_strike') }
+    }
+}
+
+repositories { mavenCentral() }
+def embedded = configurations.create('embedded')
+configurations.implementation.extendsFrom(embedded)
+dependencies { add(embedded.name, 'org.joml:joml:1.10.5') }
+tasks.named('shadowJar', Jar) {
+    configurations = [embedded]
+    archiveClassifier = 'bundled-dev'
+    relocate 'org.joml', 'com.xiaoyu.gocstrike.internal.joml'
+}
+tasks.named('remapJar') {
+    inputFile.set(tasks.named('shadowJar', Jar).flatMap { it.archiveFile })
+}

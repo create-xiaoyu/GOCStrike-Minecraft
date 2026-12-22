@@ -3,4 +3,4 @@ plugins {
 }
 
 ext.neoVersion = '26.3.0.115'
-apply from: rootProject.file('ports/neoforge-26-shared/neoforge.gradle')
+apply from: rootProject.file('ports/neoforge-26.3-4-shared/neoforge.gradle')

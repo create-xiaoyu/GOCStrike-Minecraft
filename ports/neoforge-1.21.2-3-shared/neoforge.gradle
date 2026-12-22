@@ -37,19 +37,26 @@ tasks.named('processResources', ProcessResources) {
     filesMatching('META-INF/neoforge.mods.toml') {
         expand(metadata)
     }
-    filesMatching('assets/gocstrike/shaders/core/*.json') {
-        filter { line -> line.replace('"gocstrike:bloom_', '"gocstrike:core/bloom_') }
+    if (!project.findProperty('useReferenceSources')) {
+        filesMatching('assets/gocstrike/shaders/core/*.json') {
+            filter { line -> line.replace('"gocstrike:bloom_', '"gocstrike:core/bloom_') }
+        }
     }
 }
-def sharedJava = objects.sourceDirectorySet('sharedJava', 'GOC Strike common sources')
-sharedJava.srcDir(rootProject.file('src/main/java'))
-sharedJava.include('**/DamoclesTimeline.java', '**/EmplacementAnimation.java', '**/StrikeEffects.java',
-        '**/StrikeSubtitles.java', '**/StrikeMedia.java', '**/StrikeScore.java')
-sourceSets.main.java.source(sharedJava)
-def platformJava = objects.sourceDirectorySet('neoPlatformJava', 'NeoForge shared platform sources')
-platformJava.srcDir(rootProject.file('ports/neoforge-1.21.2-3-shared/src/main/java'))
-platformJava.exclude(project.findProperty('platformSourceOverrides') ?: [])
-sourceSets.main.java.source(platformJava)
+if (project.findProperty('useReferenceSources')) {
+    // 1.21 与基准版共用实体、物品和旧版着色器接口。
+    sourceSets.main.java.srcDir(rootProject.file('src/main/java'))
+} else {
+    def sharedJava = objects.sourceDirectorySet('sharedJava', 'GOC Strike common sources')
+    sharedJava.srcDir(rootProject.file('src/main/java'))
+    sharedJava.include('**/DamoclesTimeline.java', '**/EmplacementAnimation.java', '**/StrikeEffects.java',
+            '**/StrikeSubtitles.java', '**/StrikeMedia.java', '**/StrikeScore.java')
+    sourceSets.main.java.source(sharedJava)
+    def platformJava = objects.sourceDirectorySet('neoPlatformJava', 'NeoForge shared platform sources')
+    platformJava.srcDir(rootProject.file('ports/neoforge-1.21.2-3-shared/src/main/java'))
+    platformJava.exclude(project.findProperty('platformSourceOverrides') ?: [])
+    sourceSets.main.java.source(platformJava)
+}
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'

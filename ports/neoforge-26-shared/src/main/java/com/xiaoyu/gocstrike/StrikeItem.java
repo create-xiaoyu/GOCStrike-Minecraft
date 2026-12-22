@@ -35,19 +35,19 @@ public class StrikeItem extends Item {
             if (player.isShiftKeyDown()) {
                 if (active != null && active.isOwnedBy(player)) {
                     active.discard();
-                    ((ServerPlayer) player).sendOverlayMessage(Component.translatable("message.gocstrike.cancelled"));
+                    NeoForgeMessages.overlay((ServerPlayer) player, Component.translatable("message.gocstrike.cancelled"));
                 } else {
-                    ((ServerPlayer) player).sendOverlayMessage(Component.translatable("message.gocstrike.nothing_to_cancel"));
+                    NeoForgeMessages.overlay((ServerPlayer) player, Component.translatable("message.gocstrike.nothing_to_cancel"));
                 }
             } else if (active != null) {
-                ((ServerPlayer) player).sendOverlayMessage(Component.translatable("message.gocstrike.already_active"));
+                NeoForgeMessages.overlay((ServerPlayer) player, Component.translatable("message.gocstrike.already_active"));
             } else {
                 StrikeEntity strike = new StrikeEntity(GOCStrike.STRIKE.get(), level);
                 strike.begin(player);
                 if (!serverLevel.addFreshEntity(strike)) {
                     return InteractionResult.FAIL;
                 }
-                ((ServerPlayer) player).sendOverlayMessage(Component.translatable("message.gocstrike.summoned"));
+                NeoForgeMessages.overlay((ServerPlayer) player, Component.translatable("message.gocstrike.summoned"));
             }
             player.getCooldowns().addCooldown(player.getItemInHand(hand), 10);
         }

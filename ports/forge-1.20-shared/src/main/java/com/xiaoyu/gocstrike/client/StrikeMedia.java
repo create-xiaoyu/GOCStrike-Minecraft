@@ -10,7 +10,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.event.TickEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraftforge.client.event.sound.PlaySoundEvent;
 
@@ -28,15 +27,11 @@ public final class StrikeMedia {
         // Forge 1.20.1 没有选曲事件。在音源入口只拦截原版背景音乐。
         if (score != null && !score.isStopped() && sound != null && sound.getSource() == SoundSource.MUSIC
                 && sound.getLocation().getNamespace().equals("minecraft")) {
-            event.setSound(null);
+            ForgeSoundEvents.mute(event);
         }
     }
 
-    @SubscribeEvent
-    public static void tick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    static void tick() {
         Minecraft minecraft = Minecraft.getInstance();
         Entity active = null;
         double nearestSword = 72 * 72;

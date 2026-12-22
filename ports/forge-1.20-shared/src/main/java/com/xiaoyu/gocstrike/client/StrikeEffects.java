@@ -1,35 +1,28 @@
 package com.xiaoyu.gocstrike.client;
 
-import com.xiaoyu.gocstrike.GOCStrike;
 import com.xiaoyu.gocstrike.StrikeEntity;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.client.event.RenderGuiEvent;
 
-@EventBusSubscriber(modid = GOCStrike.MODID, value = Dist.CLIENT)
 public final class StrikeEffects {
     private StrikeEffects() {
     }
 
-    @SubscribeEvent
-    public static void renderFinalFlash(RenderGuiEvent.Post event) {
+    static void renderFinalFlash(GuiGraphics graphics, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.player == null) {
             return;
         }
         float opacity = 0;
-        float partialTick = event.getPartialTick();
         for (var entity : minecraft.level.entitiesForRendering()) {
             if (!(entity instanceof StrikeEntity strike) || strike.isRemoved()) {
                 continue;
             }
             float time = strike.elapsed(partialTick);
             if (strike.hasStarted() && time < StrikeEntity.DURATION) {
-                StrikeSubtitles.render(time, event.getGuiGraphics());
+                StrikeSubtitles.render(time, graphics);
             }
             if (time < 113.322667F || time >= StrikeEntity.DURATION) {
                 continue;
@@ -46,7 +39,6 @@ public final class StrikeEffects {
         }
         int alpha = (int) (opacity * 255);
         if (alpha > 0) {
-            var graphics = event.getGuiGraphics();
             graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), (alpha << 24) | 0x00ffffff);
         }
     }

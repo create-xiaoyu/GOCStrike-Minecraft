@@ -1,0 +1,7 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+ext.neoVersion = '21.0.167'
+ext.useReferenceSources = true
+apply from: rootProject.file('ports/neoforge-1.21.2-3-shared/neoforge.gradle')

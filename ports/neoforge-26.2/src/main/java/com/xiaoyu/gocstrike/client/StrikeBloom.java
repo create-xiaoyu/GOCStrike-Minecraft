@@ -27,23 +27,20 @@ import com.mojang.blaze3d.textures.FilterMode;
 import com.xiaoyu.gocstrike.DamoclesEntity;
 import com.xiaoyu.gocstrike.DamoclesTimeline;
 import com.xiaoyu.gocstrike.GOCStrike;
+import com.xiaoyu.gocstrike.NeoForgePlatform;
 import com.xiaoyu.gocstrike.StrikeEntity;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.entity.NoopRenderer;
-import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
-import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.lwjgl.system.MemoryStack;
@@ -52,7 +49,6 @@ import org.lwjgl.system.MemoryStack;
 public final class StrikeBloom {
     private static final Vector4f CLEAR = new Vector4f();
     private static final Vector4f BLUE = new Vector4f(0.20F, 0.45F, 1, 1);
-    private static final StandaloneModelKey<QuadCollection> SWORD = new StandaloneModelKey<>(() -> "GOC Strike sword");
     private static final RenderPipeline SOLID = geometryPipeline("solid", false, true);
     private static final RenderPipeline TRANSLUCENT = geometryPipeline("translucent", false, false);
     private static final RenderPipeline SEAL = geometryPipeline("seal", true, false);
@@ -63,8 +59,6 @@ public final class StrikeBloom {
 
     private static StrikeGeometry strikeGeometry;
     private static DamoclesGeometry damoclesGeometry;
-    private static QuadCollection lastSword;
-    private static DamoclesMesh swordMesh;
     private static ByteBufferBuilder solidBuffer;
     private static ByteBufferBuilder translucentBuffer;
     private static ByteBufferBuilder sealBuffer;
@@ -126,11 +120,6 @@ public final class StrikeBloom {
     }
 
     @SubscribeEvent
-    public static void registerModels(ModelEvent.RegisterStandalone event) {
-        event.register(SWORD, SimpleUnbakedStandaloneModel.quadCollection(id("item/damocles_sword")));
-    }
-
-    @SubscribeEvent
     public static void registerPipelines(RegisterRenderPipelinesEvent event) {
         for (RenderPipeline pipeline : List.of(SOLID, TRANSLUCENT, SEAL, BLUR, COMPOSITE)) {
             event.registerPipeline(pipeline);
@@ -158,6 +147,7 @@ public final class StrikeBloom {
         BufferBuilder translucent = null;
         BufferBuilder seal = null;
         BufferBuilder strike = null;
+        DamoclesMesh swordMesh = null;
         for (var entity : game.level.entitiesForRendering()) {
             if (entity.isRemoved()) {
                 continue;
@@ -175,11 +165,7 @@ public final class StrikeBloom {
                     solid = colorBuilder(solidBuffer);
                     translucent = colorBuilder(translucentBuffer);
                     seal = new BufferBuilder(sealBuffer, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-                    QuadCollection model = game.getModelManager().getStandaloneModel(SWORD);
-                    if (model != lastSword) {
-                        swordMesh = model == null ? null : new DamoclesMesh(model);
-                        lastSword = model;
-                    }
+                    swordMesh = SwordModel.get(game.getModelManager());
                 }
                 damoclesGeometry.append(sword, partialTick, camera.pos, swordMesh, solid, translucent, seal);
             }
@@ -239,7 +225,7 @@ public final class StrikeBloom {
                 pass.setPipeline(SEAL);
                 pass.setUniform("Projection", RenderSystem.getProjectionMatrixBuffer());
                 pass.setUniform("DynamicTransforms", swordColor);
-                var texture = game.getTextureManager().getTexture(DamoclesGeometry.GOC_SEAL);
+                var texture = game.getTextureManager().getTexture(NeoForgePlatform.GOC_SEAL);
                 pass.bindTexture("Sampler0", texture.getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
                 pass.setVertexBuffer(0, seal.vertices.slice());
                 pass.setIndexBuffer(sealIndices, indices.type());

@@ -1,0 +1,43 @@
+ext.portJavaVersion = 21
+ext.legacyBlaze3D = true
+ext.legacyPipelineOverrides = true
+ext.neoSharedSourceOverrides = [
+        '**/SwordModel.java',
+        '**/StrikeCaptionRenderer.java',
+        '**/NeoForgeMessages.java',
+]
+def useLegacySampling = project.findProperty('legacyTextureSampling') ?: false
+if (useLegacySampling) {
+    ext.neoSharedSourceOverrides += '**/NeoForgePlatform.java'
+}
+if (project.findProperty('legacyLevelRenderEvent')) {
+    ext.neoSharedSourceOverrides += '**/DamoclesTicket.java'
+}
+def useInitialBlaze3D = project.findProperty('initialBlaze3D') ?: false
+if (useInitialBlaze3D) {
+    ext.neoSharedSourceOverrides += '**/TransientEntity.java'
+}
+apply from: rootProject.file('ports/neoforge-26-shared/neoforge.gradle')
+
+def sharedJava = objects.sourceDirectorySet('neo121SharedJava', 'Shared Minecraft 1.21 ports')
+sharedJava.srcDir(rootProject.file('ports/neoforge-1.21.9-11-shared/src/main/java'))
+if (useLegacySampling) {
+    sharedJava.exclude('**/SwordModel.java')
+    def packedJava = objects.sourceDirectorySet('neo121PackedJava', 'Packed model and texture bindings')
+    packedJava.srcDir(rootProject.file('ports/neoforge-1.21.9-10-shared/src/main/java'))
+    if (useInitialBlaze3D) {
+        packedJava.exclude('**/SwordModel.java', '**/BloomRenderApi.java')
+        sharedJava.exclude('**/StrikeCaptionRenderer.java')
+    }
+    sourceSets.main.java.source(packedJava)
+    sourceSets.main.resources.srcDir(rootProject.file('ports/neoforge-1.21.9-10-shared/src/main/resources'))
+}
+sourceSets.main.java.source(sharedJava)
+if (project.findProperty('legacyLevelRenderEvent')) {
+    def eventJava = objects.sourceDirectorySet('neo121EventJava', 'Legacy rendering event and ticket sources')
+    eventJava.srcDir(rootProject.file('ports/neoforge-1.21.6-8-shared/src/main/java'))
+    if (useInitialBlaze3D) {
+        eventJava.exclude('**/BloomLevelEvents.java')
+    }
+    sourceSets.main.java.source(eventJava)
+}

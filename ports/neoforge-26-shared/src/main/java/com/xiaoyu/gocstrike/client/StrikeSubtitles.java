@@ -9,8 +9,6 @@ import java.util.List;
 import com.google.gson.JsonParser;
 import com.xiaoyu.gocstrike.GOCStrike;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
@@ -42,23 +40,17 @@ public final class StrikeSubtitles {
         return List.copyOf(cues);
     }
 
-    public static void render(float time, GuiGraphicsExtractor graphics) {
+    static Caption current(float time) {
         for (int i = 0; i < CUES.size(); i++) {
             Cue cue = CUES.get(i);
-            if (time < cue.start || time >= cue.end) {
-                continue;
+            if (time >= cue.start && time < cue.end) {
+                return new Caption(reveal(cue, time, i), cue.top);
             }
-            MutableComponent caption = reveal(cue, time, i);
-            var font = Minecraft.getInstance().font;
-            float scale = Math.min(1.25F, (graphics.guiWidth() - 24.0F) / Math.max(1, font.width(caption)));
-            float y = graphics.guiHeight() * (cue.top ? 0.07F : 0.50F);
-            graphics.pose().pushMatrix();
-            graphics.pose().scale(scale, scale);
-            graphics.centeredText(font, caption, (int) (graphics.guiWidth() / (2 * scale)),
-                    (int) (y / scale), 0xffffffff);
-            graphics.pose().popMatrix();
-            return;
         }
+        return null;
+    }
+
+    record Caption(Component text, boolean top) {
     }
 
     private static MutableComponent reveal(Cue cue, float time, int seed) {

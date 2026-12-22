@@ -7,7 +7,7 @@ import com.xiaoyu.gocstrike.DamoclesEntity;
 import com.xiaoyu.gocstrike.DamoclesTimeline;
 import com.xiaoyu.gocstrike.GOCStrike;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.Vec3d;
+import org.joml.Vector3d;
 
 final class DamoclesGeometry {
     static final ResourceLocation GOC_SEAL = new ResourceLocation(GOCStrike.MODID, "textures/goc_seal.png");
@@ -32,18 +32,18 @@ final class DamoclesGeometry {
         this.strike = strike;
     }
 
-    void append(DamoclesEntity entity, float partialTick, Vec3d camera, DamoclesMesh mesh,
+    void append(DamoclesEntity entity, float partialTick, Vector3d camera, DamoclesMesh mesh,
             LegacyBatch solid, LegacyBatch transparent, LegacyBatch seal) {
         float time = entity.renderTime(partialTick);
         float scatter = DamoclesTimeline.ease(time, DamoclesTimeline.SWORD_BREAK, DamoclesTimeline.END);
-        Vec3d relative = entity.renderPosition(partialTick).subtract(camera);
+        Vector3d relative = entity.renderPosition(partialTick).sub(camera);
         if (mesh != null && swordPose(entity, partialTick, relative)) {
             float printed = entity.hasLocked() ? DamoclesTimeline.printed(time) : 1;
             float charge = entity.hasLocked() ? DamoclesTimeline.turns(time) / 5 : 0.8F;
             mesh.draw(scatter == 0 ? solid : transparent, swordPose, printed, charge, scatter);
         }
         if (entity.hasLocked() && time < DamoclesTimeline.END) {
-            Vec3d feet = entity.captiveFeet(partialTick).subtract(camera);
+            Vector3d feet = entity.captiveFeet(partialTick).sub(camera);
             scenePose.translation((float) relative.x, (float) relative.y, (float) relative.z);
             sealPose.translation((float) feet.x, (float) feet.y, (float) feet.z);
             float sealScatter = DamoclesTimeline.ease(time, DamoclesTimeline.SEAL_BREAK, DamoclesTimeline.END);
@@ -52,10 +52,10 @@ final class DamoclesGeometry {
         }
     }
 
-    private boolean swordPose(DamoclesEntity entity, float partialTick, Vec3d anchor) {
+    private boolean swordPose(DamoclesEntity entity, float partialTick, Vector3d anchor) {
         swordPose.translation((float) anchor.x, (float) anchor.y, (float) anchor.z);
         if (!entity.hasLocked()) {
-            Vec3d aim = entity.flightDirection(partialTick);
+            Vector3d aim = entity.flightDirection(partialTick);
             orientation.rotationTo(0, 1, 0, (float) aim.x, (float) aim.y, (float) aim.z);
             swordPose.rotate(orientation).scale(2.1F).translate(-0.5F, -1, -0.5F);
             return true;
