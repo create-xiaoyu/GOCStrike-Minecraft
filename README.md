@@ -157,6 +157,29 @@ Forge 1.16.3 和 1.16.4 自带的 ModLauncher 在 Java 8u321 及以上可能因 
 
 把路径中的版本号换成所需的 Unimined 目标即可。Forge 1.20.6 使用 JDK 21 反编译和编译。任务直接读取该版本映射后的开发 JAR，验证源码及调试行号后，在开发 JAR 旁生成 `-sources.jar` 和 `-linemapped.jar`。完成后重新同步 Gradle 项目，IDE 即可读取源码和调试行号。常规 `build` 不会触发反编译。
 
+### 发布到 CurseForge
+
+首次发布前，在 [CurseForge 作者后台](https://authors.curseforge.com/#/settings/api-tokens) 生成上传令牌，将它保存到 [GitHub Actions 仓库密钥](https://github.com/create-xiaoyu/GOCStrike-Minecraft/settings/secrets/actions) 中，命名为 `CURSEFORGE_TOKEN`。发布目标是 [GOCStrike](https://www.curseforge.com/minecraft/mc-mods/gocstrike)（项目 ID `1799516`）。
+
+在 [Actions → CurseForge](https://github.com/create-xiaoyu/GOCStrike-Minecraft/actions/workflows/curseforge.yml) 点击 **Run workflow**，输入计划使用的标签（如 `beta-1.0.3`）即可预演。预演会构建所有版本并列出待发布文件，无需令牌，也不会创建标签或发布到 CurseForge。预演和实际发布的 JAR 都会作为 GitHub Actions 构建产物保留 7 天。
+
+实际发布时，给要发布的提交创建并推送一个新标签。标签格式为 `分类-主版本.次版本.修订号`，分类对应 CurseForge 的 **Release Type**。
+
+| Git 标签示例 | Release Type | Forge 1.20.1 文件名示例 |
+| --- | --- | --- |
+| `alpha-1.0.3` | Alpha | `gocstrike-forge-1.20.1-1.0.3.jar` |
+| `beta-1.0.3` | Beta | `gocstrike-forge-1.20.1-1.0.3.jar` |
+| `release-1.0.3` | Release | `gocstrike-forge-1.20.1-1.0.3.jar` |
+
+例如，以下命令会把当前提交作为 Beta 发布到 CurseForge。
+
+```powershell
+git tag beta-1.0.3
+git push origin refs/tags/beta-1.0.3
+```
+
+工作流只在临时构建目录中设置 `mod_version`。发布包文件名和模组内部版本都使用标签中的数字部分。所有分组构建、JAR 校验、源码检查和文件清单核对通过后，[mc-publish](https://github.com/Kira-NT/mc-publish) 才会按加载器和 Minecraft 版本分别上传主文件。普通分支推送和 PR 只运行构建。若部分上传失败，先检查 CurseForge 已有文件，再用 **Re-run failed jobs** 重试失败项，避免重复提交成功的文件。
+
 ## 动画来源与再生成
 
 模型与动画来源于 SCPSL 游戏的[星河梦影](https://qm.qq.com/q/WYYBK75FWc)服务器。

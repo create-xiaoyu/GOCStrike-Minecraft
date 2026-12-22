@@ -131,10 +131,14 @@ def verify_items(z, mc, loader):
                 raise ValueError("Incorrect texture references in sword material")
 
 
+def jar_name(name, version):
+    return f"gocstrike-{name}-{version}.jar"
+
+
 def verify(name, project):
     mc = game_version(name)
     loader, minecraft = name.split("-")
-    jar = project / "build" / "libs" / f"gocstrike-{name}-{VERSION}.jar"
+    jar = project / "build" / "libs" / jar_name(name, VERSION)
     with ZipFile(jar) as z:
         entries = set(z.namelist())
         if len(entries) != len(z.namelist()) or z.testzip() is not None:
@@ -143,6 +147,8 @@ def verify(name, project):
             info = json.loads(z.read("mcmod.info"))[0]
             if (info["modid"], info["version"], info["mcversion"]) != ("gocstrike", VERSION, minecraft):
                 raise ValueError("Incorrect mcmod.info")
+            if "version.properties" in entries and z.read("version.properties").decode().strip() != f"gocstrike.version={VERSION}":
+                raise ValueError("Incorrect version.properties")
         else:
             filename = "neoforge.mods.toml" if loader == "neoforge" else "mods.toml"
             info = tomllib.loads(z.read("META-INF/" + filename).decode("utf-8"))

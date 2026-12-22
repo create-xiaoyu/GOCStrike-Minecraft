@@ -1,0 +1,102 @@
+name: CurseForge
+run-name: ${{ github.event_name == 'push' && 'Publish' || 'Preview' }} ${{ inputs.tag || github.ref_name }}
+
+on:
+  push:
+    tags: ['alpha-*', 'beta-*', 'release-*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Preview only, without publishing (e.g. beta-1.0.3)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    if: github.event_name == 'workflow_dispatch' || (github.event.created && !github.event.deleted)
+    runs-on: ubuntu-latest
+    outputs:
+      channel: ${{ steps.release.outputs.channel }}
+      version: ${{ steps.release.outputs.version }}
+      uploads: ${{ steps.release.outputs.uploads }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: release
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: python3 tools/release.py plan "$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+
+      # mc-publish 在没有令牌时只给出警告，提前让发布任务明确失败。
+      - name: Check CurseForge credentials
+        if: github.event_name == 'push'
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          if [[ -z "$CURSEFORGE_TOKEN" ]]; then
+            echo "::error::Set CURSEFORGE_TOKEN in the repository's Actions secrets."
+            exit 1
+          fi
+
+  build:
+    needs: plan
+    uses: ./.github/workflows/build.yml
+    with:
+      release_tag: ${{ inputs.tag || github.ref_name }}
+
+  check:
+    name: Check release files
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: ${{ runner.temp }}/artifacts
+      - name: Verify the complete upload list
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: python3 tools/release.py check "$RELEASE_TAG" "$RUNNER_TEMP/artifacts" >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: Upload ${{ matrix.loader }} ${{ matrix.minecraft }}
+    needs: [plan, check]
+    # 手动预演和常规分支构建都不能发布。所有版本检查通过后才允许上传首个文件。
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    strategy:
+      max-parallel: 2
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.uploads) }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ matrix.artifact }}
+          path: release
+      - name: Publish one primary file to CurseForge
+        id: upload
+        uses: Kira-NT/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: '1799516'
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: release/${{ matrix.file }}
+          name: ${{ matrix.file }}
+          version: ${{ needs.plan.outputs.version }}
+          version-type: ${{ needs.plan.outputs.channel }}
+          loaders: ${{ matrix.loader }}
+          game-versions: ${{ matrix.minecraft }}
+          java: ${{ matrix.java }}
+          environment: both
+          changelog: '[GOC Strike ${{ github.ref_name }}](${{ github.server_url }}/${{ github.repository }}/tree/${{ github.ref_name }})'
+      - name: Confirm CurseForge returned a file ID
+        env:
+          FILE_ID: ${{ steps.upload.outputs.curseforge-version }}
+        run: |
+          if [[ ! "$FILE_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::CurseForge did not return a file ID."
+            exit 1
+          fi
+          echo "CurseForge file ID: $FILE_ID" >> "$GITHUB_STEP_SUMMARY"
