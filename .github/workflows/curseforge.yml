@@ -22,6 +22,7 @@ jobs:
       channel: ${{ steps.release.outputs.channel }}
       version: ${{ steps.release.outputs.version }}
       uploads: ${{ steps.release.outputs.uploads }}
+      missing_versions: ${{ steps.catalogue.outputs.missing_versions }}
     steps:
       - uses: actions/checkout@v4
       - id: release
@@ -31,14 +32,23 @@ jobs:
 
       # mc-publish 在没有令牌时只给出警告，提前让发布任务明确失败。
       - name: Check CurseForge credentials
+        id: catalogue
         if: github.event_name == 'push'
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          UPLOADS: ${{ steps.release.outputs.uploads }}
         run: |
           if [[ -z "$CURSEFORGE_TOKEN" ]]; then
             echo "::error::Set CURSEFORGE_TOKEN in the repository's Actions secrets."
             exit 1
           fi
+          # 提前核对版本目录，防止上传时把正式版误标为同名快照。
+          curl --fail --silent --show-error --retry 3 --max-time 30 \
+            -H "X-Api-Token: $CURSEFORGE_TOKEN" \
+            'https://minecraft.curseforge.com/api/game/versions?cache=true' -o "$RUNNER_TEMP/versions.json"
+          missing=$(jq -c --argjson uploads "$UPLOADS" '($uploads | map(.minecraft)) - map(.name)' "$RUNNER_TEMP/versions.json")
+          echo "Missing CurseForge versions: $missing"
+          echo "missing_versions=$missing" >> "$GITHUB_OUTPUT"
 
   build:
     needs: plan
@@ -72,6 +82,11 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.uploads) }}
     steps:
+      - name: Require an exact Minecraft version on CurseForge
+        if: contains(fromJSON(needs.plan.outputs.missing_versions), matrix.minecraft)
+        run: |
+          echo "::error::This Minecraft version is unavailable in the CurseForge catalogue."
+          exit 1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ matrix.artifact }}

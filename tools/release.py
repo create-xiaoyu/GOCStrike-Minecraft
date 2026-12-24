@@ -9,6 +9,22 @@ import shutil
 import ports
 
 
+# 这四个 Beta 1.0.2 文件已经手动发布。最早的 NeoForge 文件名不含加载器，
+# 因此用加载器和游戏版本识别已有文件，保留原文件的下载量和链接。
+PUBLISHED_BETA_102 = {
+    ("forge", "1.7.10"): 9765343,
+    ("forge", "1.12.2"): 9765369,
+    ("forge", "1.20.1"): 9826168,
+    ("neoforge", "1.21.1"): 9765252,
+}
+
+
+def published_id(item, channel, version):
+    if (channel, version) == ("beta", "1.0.2"):
+        return PUBLISHED_BETA_102.get((item["loader"], item["minecraft"]))
+    return None
+
+
 def parse_tag(tag):
     match = re.fullmatch(r"(alpha|beta|release)-([0-9]+\.[0-9]+\.[0-9]+)", tag)
     if not match:
@@ -57,10 +73,12 @@ def check(directory, channel, version):
     if not files or len(expected) != len(files) or expected != actual:
         raise ValueError(f"Invalid release set. Missing: {expected - actual}. Unexpected: {actual - expected}")
     print(f"### CurseForge · {channel.title()} · {version} · {len(files)} JARs\n")
-    print("| Minecraft | Loader | Java | File |")
-    print("| :--- | :--- | :---: | :--- |")
+    print("| Minecraft | Loader | Java | Built file | CurseForge |")
+    print("| :--- | :--- | :---: | :--- | :--- |")
     for item in files:
-        print(f"| {item['minecraft']} | {item['loader']} | {item['java']} | `{item['file']}` |")
+        existing = published_id(item, channel, version)
+        status = f"Keep #{existing}" if existing else "Upload"
+        print(f"| {item['minecraft']} | {item['loader']} | {item['java']} | `{item['file']}` | {status} |")
 
 
 def main():
@@ -87,7 +105,9 @@ def main():
     else:
         print(f"channel={channel}")
         print(f"version={version}")
-        print("uploads=" + json.dumps(list(uploads(version))))
+        # 构建和核对仍涵盖所有版本，只过滤最后一步的上传矩阵。
+        pending = [item for item in uploads(version) if not published_id(item, channel, version)]
+        print("uploads=" + json.dumps(pending))
 
 
 if __name__ == "__main__":
